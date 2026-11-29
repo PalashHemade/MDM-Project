@@ -240,6 +240,23 @@ export interface Dictionary {
     backToDashboard: string;
     newInterview: string;
     practisingFor: string;
+    modeSpeak: string;
+    modeType: string;
+    recordStart: string;
+    recordStop: string;
+    recording: string;
+    recordHint: string;
+    transcribing: string;
+    reviewTitle: string;
+    reviewHint: string;
+    uncertain: string;
+    rerecord: string;
+    heardNothing: string;
+    micDenied: string;
+    micUnsupported: string;
+    speechUnavailable: string;
+    readAloud: string;
+    autoRead: string;
     viewJob: string;
     errorGeneric: string;
   };
@@ -623,6 +640,23 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Zurück zur Übersicht",
       newInterview: "Neues Interview",
       practisingFor: "Übung für",
+      modeSpeak: "Sprechen",
+      modeType: "Schreiben",
+      recordStart: "Antwort aufnehmen",
+      recordStop: "Tippe zum Beenden",
+      recording: "Aufnahme läuft",
+      recordHint: "Sprich deine Antwort laut — max. 3 Minuten.",
+      transcribing: "Deine Antwort wird erkannt …",
+      reviewTitle: "So haben wir dich verstanden",
+      reviewHint: "Korrigiere falsch erkannte Wörter und sende dann deine Antwort.",
+      uncertain: "Unsicher erkannt:",
+      rerecord: "Neu aufnehmen",
+      heardNothing: "Wir haben nichts verstanden. Sprich etwas lauter und versuche es noch einmal.",
+      micDenied: "Kein Zugriff auf das Mikrofon. Du kannst deine Antwort stattdessen tippen.",
+      micUnsupported: "Dein Browser kann keine Audioaufnahmen machen. Bitte tippe deine Antwort.",
+      speechUnavailable: "Die Spracherkennung ist gerade nicht verfügbar. Bitte tippe deine Antwort.",
+      readAloud: "Frage vorlesen",
+      autoRead: "Fragen vorlesen",
       viewJob: "Stelle ansehen",
       errorGeneric: "Deine Antwort konnte nicht gesendet werden. Bitte versuche es erneut.",
     },
@@ -1010,6 +1044,23 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Back to dashboard",
       newInterview: "New interview",
       practisingFor: "Practising for",
+      modeSpeak: "Speak",
+      modeType: "Type",
+      recordStart: "Record your answer",
+      recordStop: "Tap to stop",
+      recording: "Recording",
+      recordHint: "Say your answer out loud — max. 3 minutes.",
+      transcribing: "Recognising your answer …",
+      reviewTitle: "This is what we heard",
+      reviewHint: "Fix any words we got wrong, then send your answer.",
+      uncertain: "Not sure about:",
+      rerecord: "Record again",
+      heardNothing: "We didn't catch anything. Speak a little louder and try again.",
+      micDenied: "No access to the microphone. You can type your answer instead.",
+      micUnsupported: "Your browser can't record audio. Please type your answer.",
+      speechUnavailable: "Speech recognition isn't available right now. Please type your answer.",
+      readAloud: "Read question aloud",
+      autoRead: "Read questions aloud",
       viewJob: "View job",
       errorGeneric: "Your answer could not be sent. Please try again.",
     },

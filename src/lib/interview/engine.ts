@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { callOrchestrator, type JobContext } from "./orchestrator";
 import type { Difficulty, Interview, InterviewTurn, Prisma, QuestionCategory } from "@/generated/prisma/client";
+import { Prisma as PrismaNs } from "@/generated/prisma/client";
+
+const DbNull = PrismaNs.DbNull;
 
 // Minimum category breadth a session should hit before it's allowed to end
 // (PLANNING.md section 5, step 5). Not exhaustive — just the core HR ground.
@@ -145,15 +148,27 @@ export type ProcessAnswerResult =
   | { status: "COMPLETE" }
   | { status: "IN_PROGRESS"; turn: InterviewTurn };
 
+/** Raw speech data for a spoken answer (Deepgram transcript + word timings). */
+export interface SpokenAnswer {
+  rawTranscript: string;
+  durationSec: number;
+  words: { word: string; text: string; start: number; end: number; confidence: number }[];
+}
+
 export async function processAnswer(
   interview: Interview,
   turn: InterviewTurn,
   answerText: string,
+  speech?: SpokenAnswer,
 ): Promise<ProcessAnswerResult> {
   // Atomically claim the turn so a double-submit can't process it twice.
   const claimed = await prisma.interviewTurn.updateMany({
     where: { id: turn.id, answeredAt: null },
-    data: { transcript: answerText, answeredAt: new Date() },
+    data: {
+      transcript: answerText,
+      answeredAt: new Date(),
+      ...(speech ? { transcriptWordTimestamps: speech as unknown as Prisma.InputJsonValue } : {}),
+    },
   });
   if (claimed.count === 0) return { status: "ALREADY_ANSWERED" };
 
@@ -163,7 +178,7 @@ export async function processAnswer(
     // Release the claim so the candidate can resubmit instead of being left
     // with an answered turn and no next question (a dead interview).
     await prisma.interviewTurn
-      .update({ where: { id: turn.id }, data: { transcript: null, answeredAt: null } })
+      .update({ where: { id: turn.id }, data: { transcript: null, answeredAt: null, transcriptWordTimestamps: DbNull } })
       .catch((releaseErr) => console.error("Failed to release turn claim", releaseErr));
     throw err;
   }

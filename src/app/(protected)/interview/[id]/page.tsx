@@ -58,6 +58,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         initialStatus={interview.status}
         t={t.interview}
         meta={meta}
+        language={interview.language}
         userInitial={(interview.profile.name.trim()[0] ?? "?").toUpperCase()}
         initialFeedback={(interview.feedback?.report as FeedbackReport | null | undefined) ?? null}
         tFeedback={t.feedback}
