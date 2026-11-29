@@ -5,11 +5,21 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { startInterview, AVAILABLE_INTERVIEW_TYPES } from "@/lib/interview/engine";
 import { Difficulty, InterviewLanguage } from "@/generated/prisma/enums";
 
-const setupSchema = z.object({
-  language: z.enum(InterviewLanguage).default("DE"),
-  difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
-  type: z.enum(AVAILABLE_INTERVIEW_TYPES).default("GENERAL"),
-});
+// GENERAL / GERMANY_FOCUSED come from the setup screen; JOB_FOCUSED is started
+// from a job posting and is only valid together with that posting's id.
+const setupSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.enum(AVAILABLE_INTERVIEW_TYPES),
+    language: z.enum(InterviewLanguage).default("DE"),
+    difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
+  }),
+  z.object({
+    type: z.literal("JOB_FOCUSED"),
+    jobPostingId: z.string().min(1).max(64),
+    language: z.enum(InterviewLanguage).default("DE"),
+    difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
+  }),
+]);
 
 export async function POST(req: NextRequest) {
   const userId = await getCurrentUserId();
@@ -19,17 +29,22 @@ export async function POST(req: NextRequest) {
   if (!profile) return NextResponse.json({ error: "Profile not found" }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
-  const parsed = setupSchema.safeParse(body);
+  const parsed = setupSchema.safeParse({ type: "GENERAL", ...body });
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
+  const data = parsed.data;
 
-  const { interview, turn } = await startInterview(
-    profile.id,
-    parsed.data.language,
-    parsed.data.difficulty,
-    parsed.data.type,
-  );
+  let job: { id: string; title: string; companyNameRaw: string | null } | undefined;
+  if (data.type === "JOB_FOCUSED") {
+    const found = await prisma.jobPosting.findFirst({
+      where: { id: data.jobPostingId, source: { not: null } },
+      select: { id: true, title: true, companyNameRaw: true },
+    });
+    if (!found) return NextResponse.json({ error: "Job not found" }, { status: 404 });
+    job = found;
+  }
 
+  const { interview, turn } = await startInterview(profile.id, data.language, data.difficulty, data.type, job);
   return NextResponse.json({ interviewId: interview.id, turn }, { status: 201 });
 }

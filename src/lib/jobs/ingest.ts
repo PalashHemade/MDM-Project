@@ -127,10 +127,12 @@ export async function runDailyJobSync(opts: { timeBudgetMs?: number; fields?: Jo
     baCreated += await store(rows, now);
   }
 
-  // ---- 3. Cleanup (JobMatch rows cascade; interviews keep running with jobPostingId = null)
+  // ---- 3. Cleanup (JobMatch rows cascade). Jobs a candidate practised an
+  // interview for are kept, so their history keeps the job title and link.
   const deleted = await prisma.jobPosting.deleteMany({
     where: {
       source: { not: null },
+      interviews: { none: {} },
       OR: [
         { postedAt: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) } },
         { lastSeenAt: { lt: new Date(now.getTime() - UNSEEN_DAYS * 86_400_000) } },

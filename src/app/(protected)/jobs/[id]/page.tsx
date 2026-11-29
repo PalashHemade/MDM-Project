@@ -11,7 +11,9 @@ import { JobAiRating } from "@/components/JobAiRating";
 import { AppShell } from "@/components/AppShell";
 import { GermanBadge, FlagBadges, scoreClass, formatPosted, formatSalary } from "@/components/JobBadges";
 import { buttonClass, cardClass } from "@/components/ui/styles";
-import { IconArrowRight, IconCheck, IconChat } from "@/components/ui/Icons";
+import { IconArrowRight, IconCheck } from "@/components/ui/Icons";
+import { JobPracticeStart } from "@/components/JobPracticeStart";
+import { isGermanText } from "@/lib/jobs/parse";
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await getCurrentUserId();
@@ -32,6 +34,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const source = SOURCE_INFO[job.source] ?? { name: job.source, home: "" };
   const postingUrl = safeUrl(job.url);
   const salary = formatSalary(job.salaryMin, job.salaryMax, lang);
+  // Practise in the posting's language: English only when it's an English posting without a German requirement.
+  const defaultPracticeLanguage: "DE" | "EN" =
+    job.germanRequirement === "NOT_EXPLICIT" && !isGermanText(job.rawDescription) ? "EN" : "DE";
 
   const parts = [
     { label: j.partSkills, value: match.parts.skills, max: 45 },
@@ -176,11 +181,21 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                 <IconArrowRight size={18} />
               </a>
             )}
-            <span className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-5 py-2.5 text-sm font-semibold text-ink-faint">
-              <IconChat size={16} />
-              {j.practiceSoon}
-              <span className="rounded-full bg-border px-2 py-0.5 text-[10px] uppercase">{j.soon}</span>
-            </span>
+            <JobPracticeStart
+              jobId={job.id}
+              defaultLanguage={defaultPracticeLanguage}
+              t={{
+                practiceTitle: j.practiceTitle,
+                practiceSub: j.practiceSub,
+                practiceLanguage: j.practiceLanguage,
+                practiceDifficulty: j.practiceDifficulty,
+                practiceStart: j.practiceStart,
+                practiceStarting: j.practiceStarting,
+                practiceError: j.practiceError,
+                languages: t.enums.language,
+                difficulties: t.enums.difficulty,
+              }}
+            />
             <p className="text-xs text-ink-faint">
               {j.sourceNote.split("{source}")[0]}
               {source.home ? (

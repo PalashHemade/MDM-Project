@@ -82,6 +82,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                       <td className="px-5 py-4 whitespace-nowrap">{formatDate(row.date, lang)}</td>
                       <td className="px-5 py-4">
                         <span className="font-semibold">{t.enums.interviewType[row.type]}</span>
+                        {row.jobTitle && <span className="block max-w-xs truncate text-xs font-medium text-ink">{row.jobTitle}</span>}
                         <span className="block text-xs text-ink-faint">
                           {t.enums.language[row.language]} · {t.enums.difficulty[row.difficulty]}
                         </span>

@@ -182,6 +182,13 @@ export interface Dictionary {
     aiPending: string;
     quickCheckTitle: string;
     partLocationVisa: string;
+    practiceTitle: string;
+    practiceSub: string;
+    practiceLanguage: string;
+    practiceDifficulty: string;
+    practiceStart: string;
+    practiceStarting: string;
+    practiceError: string;
   };
   interviewSetup: {
     title: string;
@@ -201,6 +208,7 @@ export interface Dictionary {
     companyFocusedSub: string;
     jobFocused: string;
     jobFocusedSub: string;
+    jobFocusedCta: string;
     languageLabel: string;
     languageHint: string;
     german: string;
@@ -231,6 +239,8 @@ export interface Dictionary {
     completeSub: string;
     backToDashboard: string;
     newInterview: string;
+    practisingFor: string;
+    viewJob: string;
     errorGeneric: string;
   };
   feedback: {
@@ -556,6 +566,13 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       aiPending: "Die KI bewertet gerade deine Top-Jobs. In wenigen Sekunden aktualisiert sich die Liste.",
       quickCheckTitle: "Schnell-Check (Stichwörter)",
       partLocationVisa: "Ort & Visum",
+      practiceTitle: "Für diesen Job üben",
+      practiceSub: "Ein KI-Interview mit deinem Lebenslauf und genau dieser Stellenanzeige.",
+      practiceLanguage: "Sprache",
+      practiceDifficulty: "Schwierigkeit",
+      practiceStart: "Übungsinterview starten",
+      practiceStarting: "Wird gestartet …",
+      practiceError: "Das Interview konnte nicht gestartet werden. Bitte versuche es erneut.",
     },
     interviewSetup: {
       title: "Interview einrichten",
@@ -574,7 +591,8 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       companyFocused: "Firmen-Fokus",
       companyFocusedSub: "Für eine bestimmte Firma",
       jobFocused: "Job-Fokus",
-      jobFocusedSub: "Für eine Stellenanzeige",
+      jobFocusedSub: "Mit deinem Lebenslauf und einer Stellenanzeige",
+      jobFocusedCta: "Stelle unter „Jobs finden“ wählen",
       languageLabel: "Interviewsprache",
       languageHint: "In dieser Sprache stellt der Interviewer seine Fragen.",
       german: "Deutsch",
@@ -604,6 +622,8 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       completeSub: "Gut gemacht! Hier ist deine Auswertung.",
       backToDashboard: "Zurück zur Übersicht",
       newInterview: "Neues Interview",
+      practisingFor: "Übung für",
+      viewJob: "Stelle ansehen",
       errorGeneric: "Deine Antwort konnte nicht gesendet werden. Bitte versuche es erneut.",
     },
     feedback: {
@@ -933,6 +953,13 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       aiPending: "The AI is rating your top jobs. The list refreshes in a few seconds.",
       quickCheckTitle: "Quick check (keywords)",
       partLocationVisa: "Location & visa",
+      practiceTitle: "Practise for this job",
+      practiceSub: "An AI interview based on your CV and exactly this job posting.",
+      practiceLanguage: "Language",
+      practiceDifficulty: "Difficulty",
+      practiceStart: "Start practice interview",
+      practiceStarting: "Starting …",
+      practiceError: "Could not start the interview. Please try again.",
     },
     interviewSetup: {
       title: "Set up interview",
@@ -951,7 +978,8 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       companyFocused: "Company-focused",
       companyFocusedSub: "For a specific company",
       jobFocused: "Job-focused",
-      jobFocusedSub: "For a job posting",
+      jobFocusedSub: "With your CV and a job posting",
+      jobFocusedCta: "Pick a job in “Find jobs”",
       languageLabel: "Interview language",
       languageHint: "The interviewer asks questions in this language.",
       german: "German",
@@ -981,6 +1009,8 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       completeSub: "Well done! Here are your results.",
       backToDashboard: "Back to dashboard",
       newInterview: "New interview",
+      practisingFor: "Practising for",
+      viewJob: "View job",
       errorGeneric: "Your answer could not be sent. Please try again.",
     },
     feedback: {
