@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runDailyJobSync } from "@/lib/jobs/ingest";
+import { rateActiveProfiles } from "@/lib/jobs/daily-rating";
 
-// Vercel Cron calls this once a day (see vercel.json). The sync keeps its own
-// ~45s time budget so it finishes inside the free plan's function limit.
+// Vercel Cron calls this once a day (see vercel.json): first the job sync, then
+// AI ratings of each candidate's top 10 with whatever time is left. Both keep
+// to a shared ~55s budget so the call finishes inside the free plan's limit.
 export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
@@ -13,7 +15,10 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const result = await runDailyJobSync({ timeBudgetMs: 45_000 });
+    const started = Date.now();
+    const sync = await runDailyJobSync({ timeBudgetMs: 35_000 });
+    const ratings = await rateActiveProfiles({ timeBudgetMs: Math.max(0, 55_000 - (Date.now() - started)) });
+    const result = { sync, ratings };
     console.log("daily job sync", JSON.stringify(result));
     return NextResponse.json(result);
   } catch (err) {

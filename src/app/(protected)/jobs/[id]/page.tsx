@@ -6,9 +6,11 @@ import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import { buildMatchContext, instantMatch } from "@/lib/jobs/match";
 import { SOURCE_INFO, safeUrl } from "@/lib/jobs/listing";
 import { isJobFieldKey } from "@/lib/jobs/fields";
+import { getFreshRatings } from "@/lib/jobs/rating";
+import { JobAiRating } from "@/components/JobAiRating";
 import { AppShell } from "@/components/AppShell";
 import { GermanBadge, FlagBadges, scoreClass, formatPosted, formatSalary } from "@/components/JobBadges";
-import { buttonClass, cardBoldClass, cardClass } from "@/components/ui/styles";
+import { buttonClass, cardClass } from "@/components/ui/styles";
 import { IconArrowRight, IconCheck, IconChat } from "@/components/ui/Icons";
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +28,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const { lang, t } = await getDictionary();
   const j = t.jobs;
   const match = instantMatch(buildMatchContext(profile, profile.experiences, profile.skills), job);
+  const aiRating = (await getFreshRatings(profile, [job.id])).get(job.id) ?? null;
   const source = SOURCE_INFO[job.source] ?? { name: job.source, home: "" };
   const postingUrl = safeUrl(job.url);
   const salary = formatSalary(job.salaryMin, job.salaryMax, lang);
@@ -39,7 +42,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
   return (
     <AppShell active="jobs">
-      <Link href="/jobs" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition-colors hover:text-red">
+      <Link
+        href="/jobs"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition-colors hover:text-red"
+      >
         <span aria-hidden="true">←</span> {j.back}
       </Link>
 
@@ -82,13 +88,32 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Sidebar: match + actions */}
         <aside className="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
-          <section className={`${cardBoldClass} p-6`}>
+          <JobAiRating
+            jobId={job.id}
+            initialRating={aiRating}
+            t={{
+              aiBadge: j.aiBadge,
+              aiRatingTitle: j.aiRatingTitle,
+              aiRating: j.aiRating,
+              aiUnavailable: j.aiUnavailable,
+              aiLimit: j.aiLimit,
+              aiRetry: j.aiRetry,
+              partSkills: j.partSkills,
+              partLanguage: j.partLanguage,
+              partExperience: j.partExperience,
+              partLocationVisa: j.partLocationVisa,
+              matchedSkills: j.matchedSkills,
+              missingSkills: j.missingSkills,
+            }}
+          />
+
+          <section className={`${cardClass} p-6`}>
             <div className="flex items-center gap-4">
               <span className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl ${scoreClass(match.score)}`}>
                 <span className="font-heading text-2xl font-bold leading-none">{match.score}</span>
                 <span className="text-[9px] font-bold uppercase tracking-wide opacity-70">%</span>
               </span>
-              <h2 className="text-base font-bold">{j.breakdownTitle}</h2>
+              <h2 className="text-base font-bold">{j.quickCheckTitle}</h2>
             </div>
             <ul className="mt-5 flex flex-col gap-3">
               {parts.map((p) => (
@@ -100,36 +125,46 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                     </span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-border">
-                    <div className={`h-full rounded-full ${p.value / p.max >= 0.6 ? "bg-black" : "bg-red"}`} style={{ width: `${(p.value / p.max) * 100}%` }} />
+                    <div
+                      className={`h-full rounded-full ${p.value / p.max >= 0.6 ? "bg-black" : "bg-red"}`}
+                      style={{ width: `${(p.value / p.max) * 100}%` }}
+                    />
                   </div>
                 </li>
               ))}
             </ul>
 
-            <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-ink-faint">{j.matchedSkills}</h3>
-            {match.matchedSkills.length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {match.matchedSkills.map((s) => (
-                  <span key={s} className="inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-1 text-xs font-semibold text-white">
-                    <IconCheck size={11} strokeWidth={3} className="text-gold" />
-                    {s}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-2 text-xs text-ink-faint">{j.noSkillsFound}</p>
-            )}
-
-            {match.missingSkills.length > 0 && (
+            {!aiRating && (
               <>
-                <h3 className="mt-5 text-xs font-bold uppercase tracking-wider text-ink-faint">{j.missingSkills}</h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {match.missingSkills.map((s) => (
-                    <span key={s} className="rounded-full border border-border bg-ground px-2.5 py-1 text-xs font-medium text-ink-soft">
-                      {s}
-                    </span>
-                  ))}
-                </div>
+                <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-ink-faint">{j.matchedSkills}</h3>
+                {match.matchedSkills.length ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {match.matchedSkills.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-1 text-xs font-semibold text-white"
+                      >
+                        <IconCheck size={11} strokeWidth={3} className="text-gold" />
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-ink-faint">{j.noSkillsFound}</p>
+                )}
+
+                {match.missingSkills.length > 0 && (
+                  <>
+                    <h3 className="mt-5 text-xs font-bold uppercase tracking-wider text-ink-faint">{j.missingSkills}</h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {match.missingSkills.map((s) => (
+                        <span key={s} className="rounded-full border border-border bg-ground px-2.5 py-1 text-xs font-medium text-ink-soft">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
               </>
             )}
           </section>
@@ -149,7 +184,12 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <p className="text-xs text-ink-faint">
               {j.sourceNote.split("{source}")[0]}
               {source.home ? (
-                <a href={source.home} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline decoration-gold underline-offset-2">
+                <a
+                  href={source.home}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-ink underline decoration-gold underline-offset-2"
+                >
                   {source.name}
                 </a>
               ) : (

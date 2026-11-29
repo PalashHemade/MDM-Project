@@ -1,16 +1,25 @@
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import { getRankedJobs, SOURCE_INFO } from "@/lib/jobs/listing";
 import { isJobFieldKey } from "@/lib/jobs/fields";
+import { rateTopJobsForProfile, onDemandUsedToday, ON_DEMAND_DAILY_LIMIT, TOP_N } from "@/lib/jobs/rating";
+import { RefreshOnce } from "@/components/RefreshOnce";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { GermanBadge, FlagBadges, scoreClass, formatPosted } from "@/components/JobBadges";
 import { buttonClass, cardBoldClass, cardClass, inputClass } from "@/components/ui/styles";
 import { IconArrowRight, IconBriefcase } from "@/components/ui/Icons";
 
 const PAGE = 30;
+
+// Background AI rating (after()) may take ~5–15s; allow it to finish on the free plan.
+export const maxDuration = 60;
+
+// Per-server lock so quick reloads don't start the same rating twice.
+const ratingInFlight = new Set<string>();
 
 export default async function JobsPage({
   searchParams,
@@ -29,6 +38,25 @@ export default async function JobsPage({
 
   const [{ lang, t }, result] = await Promise.all([getDictionary(), getRankedJobs(profile, filters, show)]);
   const j = t.jobs;
+
+  // Top jobs without a fresh AI rating (the daily run didn't reach this user yet,
+  // or the profile changed): rate them after the response is sent.
+  let ratingPending = false;
+  if (result.unratedTopIds.length && !ratingInFlight.has(profile.id) && (await onDemandUsedToday(profile.id)) < ON_DEMAND_DAILY_LIMIT + TOP_N) {
+    ratingPending = true;
+    ratingInFlight.add(profile.id);
+    const ids = result.unratedTopIds;
+    after(async () => {
+      try {
+        await rateTopJobsForProfile(profile, lang, ids);
+      } catch (err) {
+        console.error("background job rating failed", err);
+      } finally {
+        ratingInFlight.delete(profile.id);
+      }
+    });
+  }
+
   const myFields = profile.jobFields.filter(isJobFieldKey);
   const filtered = Boolean(sp.city || filters.remote || filters.visa || filters.germanFit || (sp.field && myFields.length > 1));
   const lastSync = result.lastSync
@@ -94,6 +122,14 @@ export default async function JobsPage({
               </button>
             </form>
 
+            {ratingPending && (
+              <div className="mb-4 flex items-center gap-3 rounded-xl border-2 border-black bg-gold-tint px-4 py-3 text-sm font-medium" role="status">
+                <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-black/20 border-t-black" aria-hidden="true" />
+                {j.aiPending}
+                <RefreshOnce ms={12_000} />
+              </div>
+            )}
+
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="font-semibold">
                 {j.resultCount.replace("{n}", String(result.total))} · {myFields.map((f) => t.enums.jobField[f]).join(", ")}
@@ -115,17 +151,18 @@ export default async function JobsPage({
                       className="group flex gap-4 rounded-xl border-2 border-black bg-card p-4 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--black)] sm:p-5"
                     >
                       <span
-                        className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${scoreClass(job.match.score)}`}
-                        title={j.match}
+                        className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${scoreClass(job.score)}`}
+                        title={job.aiRated ? j.aiRatingTitle : j.match}
                       >
-                        <span className="font-heading text-xl font-bold leading-none">{job.match.score}</span>
-                        <span className="text-[9px] font-bold uppercase tracking-wide opacity-70">%</span>
+                        <span className="font-heading text-xl font-bold leading-none">{job.score}</span>
+                        <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">{job.aiRated ? j.aiBadge : "%"}</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-bold leading-snug group-hover:text-red">{job.title}</span>
                         <span className="mt-0.5 block text-sm text-ink-soft">
                           {[job.company, job.location, formatPosted(job.postedAt, lang)].filter(Boolean).join(" · ")}
                         </span>
+                        {job.aiSummary && <span className="mt-1.5 line-clamp-2 block text-sm italic text-ink">{job.aiSummary}</span>}
                         <span className="mt-2.5 flex flex-wrap items-center gap-1.5">
                           <GermanBadge requirement={job.germanRequirement} needed={job.match.germanNeeded} myLevel={profile.germanLevel} t={j} />
                           <FlagBadges remote={job.remote} visa={job.visaSponsorship} t={j} />

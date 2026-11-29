@@ -9,6 +9,7 @@ import { buttonClass, cardBoldClass, cardClass } from "@/components/ui/styles";
 import { BauhausShapes } from "@/components/Decor";
 import { ProgressSection } from "@/components/ProgressSection";
 import { getDashboardStats } from "@/lib/interview/history";
+import { getRankedJobs } from "@/lib/jobs/listing";
 import type { UiLanguage } from "@/lib/i18n/dictionaries";
 import {
   IconArrowRight,
@@ -41,10 +42,10 @@ export default async function DashboardPage() {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
-  const profile = await prisma.candidateProfile.findUnique({ where: { userId } });
+  const profile = await prisma.candidateProfile.findUnique({ where: { userId }, include: { experiences: true, skills: true } });
   if (!profile) redirect("/login");
 
-  const [{ lang, t }, stats] = await Promise.all([getDictionary(), getDashboardStats(profile.id)]);
+  const [{ lang, t }, stats, topJobs] = await Promise.all([getDictionary(), getDashboardStats(profile.id), getRankedJobs(profile, {}, 3)]);
   const d = t.dashboard;
   const { latest, unfinished } = stats;
   const completeness = computeProfileCompleteness(profile);
@@ -220,6 +221,41 @@ export default async function DashboardPage() {
           languageLabels={t.enums.language}
           levelLabel={d.levelScoreLabel}
         />
+
+        {/* Top jobs (best AI/instant match first) */}
+        <section className={`${cardBoldClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{d.topJobsTitle}</h2>
+            <Link href={profile.jobFields.length ? "/jobs" : "/profile#jobs"} className="inline-flex items-center gap-1 text-sm font-semibold text-red hover:text-red-dark">
+              {profile.jobFields.length ? d.topJobsAll : t.jobs.chooseFieldCta}
+              <IconArrowRight size={15} />
+            </Link>
+          </div>
+          {topJobs.items.length === 0 ? (
+            <p className="mt-3 text-sm text-ink-faint">{profile.jobFields.length ? t.jobs.empty : d.topJobsEmpty}</p>
+          ) : (
+            <ul className="mt-4 grid gap-3 md:grid-cols-3">
+              {topJobs.items.map((job) => (
+                <li key={job.id}>
+                  <Link href={`/jobs/${job.id}`} className="group flex h-full gap-3 rounded-xl border border-border p-4 transition-colors hover:border-ink/30 hover:bg-ground">
+                    <span
+                      className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${
+                        job.score >= 70 ? "bg-black text-gold" : job.score >= 50 ? "bg-gold text-black" : "bg-border text-ink"
+                      }`}
+                    >
+                      <span className="font-heading text-lg font-bold leading-none">{job.score}</span>
+                      <span className="text-[8px] font-bold uppercase opacity-80">{job.aiRated ? t.jobs.aiBadge : "%"}</span>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-sm font-semibold group-hover:text-red">{job.title}</span>
+                      <span className="mt-0.5 block truncate text-xs text-ink-faint">{[job.company, job.location].filter(Boolean).join(" · ")}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
           {/* Next steps */}

@@ -80,6 +80,9 @@ export interface Dictionary {
     continueMeta: string;
     continueCta: string;
     completedCount: string;
+    topJobsTitle: string;
+    topJobsEmpty: string;
+    topJobsAll: string;
   };
   history: {
     title: string;
@@ -169,6 +172,15 @@ export interface Dictionary {
     salary: string;
     posted: string;
     sourceNote: string;
+    aiBadge: string;
+    aiRatingTitle: string;
+    aiRating: string;
+    aiUnavailable: string;
+    aiLimit: string;
+    aiRetry: string;
+    aiPending: string;
+    quickCheckTitle: string;
+    partLocationVisa: string;
   };
   interviewSetup: {
     title: string;
@@ -441,6 +453,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       continueMeta: "{n} Fragen beantwortet",
       continueCta: "Weitermachen",
       completedCount: "{n} Interviews abgeschlossen",
+      topJobsTitle: "Deine Top-Jobs",
+      topJobsEmpty: "Wähle ein Berufsfeld, um passende Jobs zu sehen.",
+      topJobsAll: "Alle Jobs ansehen",
     },
     history: {
       title: "Verlauf",
@@ -530,6 +545,15 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       salary: "Gehalt",
       posted: "Veröffentlicht",
       sourceNote: "Diese Stelle stammt von {source}. Du bewirbst dich direkt dort.",
+      aiBadge: "KI",
+      aiRatingTitle: "KI-Bewertung",
+      aiRating: "Die KI bewertet diese Stelle für dich …",
+      aiUnavailable: "Die KI-Bewertung ist gerade nicht verfügbar.",
+      aiLimit: "Tageslimit für KI-Bewertungen erreicht. Morgen geht es weiter.",
+      aiRetry: "Erneut versuchen",
+      aiPending: "Die KI bewertet gerade deine Top-Jobs. In wenigen Sekunden aktualisiert sich die Liste.",
+      quickCheckTitle: "Schnell-Check (Stichwörter)",
+      partLocationVisa: "Ort & Visum",
     },
     interviewSetup: {
       title: "Interview einrichten",
@@ -805,6 +829,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       continueMeta: "{n} questions answered",
       continueCta: "Continue",
       completedCount: "{n} interviews completed",
+      topJobsTitle: "Your top jobs",
+      topJobsEmpty: "Choose a job field to see matching jobs.",
+      topJobsAll: "See all jobs",
     },
     history: {
       title: "History",
@@ -894,6 +921,15 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       salary: "Salary",
       posted: "Posted",
       sourceNote: "This job comes from {source}. You apply directly there.",
+      aiBadge: "AI",
+      aiRatingTitle: "AI rating",
+      aiRating: "The AI is rating this job for you …",
+      aiUnavailable: "The AI rating is not available right now.",
+      aiLimit: "Daily limit for AI ratings reached. More tomorrow.",
+      aiRetry: "Try again",
+      aiPending: "The AI is rating your top jobs. The list refreshes in a few seconds.",
+      quickCheckTitle: "Quick check (keywords)",
+      partLocationVisa: "Location & visa",
     },
     interviewSetup: {
       title: "Set up interview",

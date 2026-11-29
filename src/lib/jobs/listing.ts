@@ -3,6 +3,7 @@ import type { CandidateProfile, Experience, SkillEntry } from "@/generated/prism
 import { isJobFieldKey, type JobFieldKey } from "./fields";
 import { buildMatchContext, instantMatch, type InstantMatch } from "./match";
 import { CEFR_ORDER } from "./parse";
+import { getFreshRatings, TOP_N } from "./rating";
 
 /*
  * Ranked job list for one candidate: listings in their field(s), scored with
@@ -34,6 +35,10 @@ export interface RankedJob {
   salaryMin: number | null;
   salaryMax: number | null;
   match: InstantMatch;
+  /** Score shown and sorted by: the AI rating when available, else the instant score. */
+  score: number;
+  aiRated: boolean;
+  aiSummary: string | null;
 }
 
 type ProfileWithBackground = CandidateProfile & { experiences: Experience[]; skills: SkillEntry[] };
@@ -41,7 +46,7 @@ type ProfileWithBackground = CandidateProfile & { experiences: Experience[]; ski
 export async function getRankedJobs(profile: ProfileWithBackground, filters: JobFilters, limit: number) {
   const myFields = profile.jobFields.filter(isJobFieldKey);
   const fields: JobFieldKey[] = filters.field && isJobFieldKey(filters.field) && myFields.includes(filters.field) ? [filters.field] : myFields;
-  if (!fields.length) return { items: [] as RankedJob[], total: 0, lastSync: null as string | null };
+  if (!fields.length) return { items: [] as RankedJob[], total: 0, lastSync: null as string | null, unratedTopIds: [] as string[] };
 
   const city = filters.city?.trim().toLowerCase();
   const [rows, lastSeen] = await Promise.all([
@@ -62,16 +67,28 @@ export async function getRankedJobs(profile: ProfileWithBackground, filters: Job
   const ctx = buildMatchContext(profile, profile.experiences, profile.skills);
   const myLevel = CEFR_ORDER.indexOf(profile.germanLevel);
 
-  const ranked = rows
+  const scored = rows
     .map((job) => ({ job, match: instantMatch(ctx, job) }))
-    .filter(({ match }) => !filters.germanFit || CEFR_ORDER.indexOf(match.germanNeeded) <= myLevel)
-    .sort((a, b) => b.match.score - a.match.score || (b.job.postedAt?.getTime() ?? 0) - (a.job.postedAt?.getTime() ?? 0));
+    .filter(({ match }) => !filters.germanFit || CEFR_ORDER.indexOf(match.germanNeeded) <= myLevel);
+
+  // Merge stored AI ratings (fresh ones only — stale ratings from an older profile are ignored).
+  const ratings = await getFreshRatings(profile, scored.map((x) => x.job.id));
+  const byInstant = [...scored].sort((a, b) => b.match.score - a.match.score);
+  const unratedTopIds = byInstant.slice(0, TOP_N).map((x) => x.job.id).filter((id) => !ratings.has(id));
+
+  const ranked = scored
+    .map((x) => {
+      const rating = ratings.get(x.job.id);
+      return { ...x, score: rating?.overall ?? x.match.score, rating };
+    })
+    .sort((a, b) => b.score - a.score || (b.job.postedAt?.getTime() ?? 0) - (a.job.postedAt?.getTime() ?? 0));
 
   return {
     total: ranked.length,
     lastSync: lastSeen._max.lastSeenAt?.toISOString() ?? null,
+    unratedTopIds,
     items: ranked.slice(0, limit).map(
-      ({ job, match }): RankedJob => ({
+      ({ job, match, score, rating }): RankedJob => ({
         id: job.id,
         title: job.title,
         company: job.companyNameRaw,
@@ -85,6 +102,9 @@ export async function getRankedJobs(profile: ProfileWithBackground, filters: Job
         salaryMin: job.salaryMin,
         salaryMax: job.salaryMax,
         match,
+        score,
+        aiRated: Boolean(rating),
+        aiSummary: rating?.summary ?? null,
       }),
     ),
   };
