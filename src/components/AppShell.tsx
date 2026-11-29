@@ -16,7 +16,7 @@ export async function AppShell({
 
   return (
     <div className="flex min-h-screen w-full bg-ground">
-      <Sidebar nav={t.nav} active={active} logoutLabel={t.dashboard.logout} />
+      <Sidebar nav={t.nav} active={active} logoutLabel={t.dashboard.logout} brandTagline={t.brand.tagline} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile header + nav (sidebar is hidden below md) */}

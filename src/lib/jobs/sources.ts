@@ -26,7 +26,7 @@ export interface FetchedJob {
   salaryMax: number | null;
 }
 
-const USER_AGENT = "Einstieg-JobFetcher/1.0 (+daily job sync)";
+const USER_AGENT = "NordStern-JobFetcher/1.0 (+daily job sync)";
 
 async function getJson<T>(url: string, headers: Record<string, string> = {}, timeoutMs = 20_000): Promise<T | null> {
   for (let attempt = 1; attempt <= 2; attempt++) {

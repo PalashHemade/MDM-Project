@@ -23,8 +23,8 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Einstieg",
-  description: "Germany job interview & career readiness platform",
+  title: "NordStern – Dein Leitstern",
+  description: "NordStern — the guiding star for your job interview and career start in Germany.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

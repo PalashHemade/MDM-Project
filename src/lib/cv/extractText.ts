@@ -1,15 +1,12 @@
+// Must load BEFORE "pdf-parse": it installs the DOMMatrix / ImageData / Path2D
+// globals pdf.js needs on a server (via @napi-rs/canvas) and provides the
+// worker as a self-contained data URL — the documented setup for Next.js on
+// Vercel. Without it, production crashed with "DOMMatrix is not defined".
+import { CanvasFactory, getData } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
-import { pathToFileURL } from "node:url";
-import path from "node:path";
 
-// pdf.js (used internally by pdf-parse) loads its worker script via a relative
-// dynamic import that Turbopack doesn't resolve correctly in the Next.js server
-// bundle ("Cannot find module '.../pdf.worker.mjs'"). Pointing it at the real
-// on-disk file bypasses that bundling issue entirely.
-PDFParse.setWorker(
-  pathToFileURL(path.join(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs")).href,
-);
+PDFParse.setWorker(getData());
 
 const PDF = "application/pdf";
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -32,7 +29,7 @@ export function resolveCvMimeType(reportedType: string, fileName: string): strin
 
 export async function extractCvText(buffer: Buffer, mimeType: string): Promise<string> {
   if (mimeType === PDF) {
-    const parser = new PDFParse({ data: buffer });
+    const parser = new PDFParse({ data: buffer, CanvasFactory });
     try {
       const result = await parser.getText();
       return result.text;

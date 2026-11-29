@@ -5,6 +5,7 @@ export const UI_LANG_COOKIE = "ui_lang";
 type EnumLabels<K extends string> = Record<K, string>;
 
 export interface Dictionary {
+  brand: { tagline: string };
   nav: {
     dashboard: string;
     profile: string;
@@ -365,6 +366,7 @@ export interface Dictionary {
 
 export const dictionaries: Record<UiLanguage, Dictionary> = {
   de: {
+    brand: { tagline: "Dein Leitstern" },
     nav: {
       dashboard: "Übersicht",
       profile: "Mein Profil",
@@ -691,7 +693,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       s3Sub: "Persönliche Fragen, echte Rückfragen.",
       ctaTitle: "Dein nächstes Interview kann kommen.",
       ctaSub: "Erstelle ein Konto und starte dein erstes Übungsgespräch in wenigen Minuten.",
-      footer: "Einstieg — Interviewtraining für internationale Talente.",
+      footer: "NordStern — dein Leitstern für Interview und Karriere in Deutschland.",
       previewQuestion: "Warum möchten Sie in Deutschland arbeiten?",
       previewAnswer: "Ich war sehr motiviert, nach Deutschland zu ziehen.",
       previewFollowUp: "Was genau hat Sie motiviert? Können Sie ein konkretes Beispiel nennen?",
@@ -741,6 +743,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
     },
   },
   en: {
+    brand: { tagline: "The guiding star" },
     nav: {
       dashboard: "Dashboard",
       profile: "My Profile",
@@ -1067,7 +1070,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       s3Sub: "Personal questions, real follow-ups.",
       ctaTitle: "Your next interview can come.",
       ctaSub: "Create an account and start your first practice session in minutes.",
-      footer: "Einstieg — interview training for international talent.",
+      footer: "NordStern — the guiding star for your interview and career in Germany.",
       previewQuestion: "Why do you want to work in Germany?",
       previewAnswer: "I was very motivated to move to Germany.",
       previewFollowUp: "What exactly motivated you? Could you give a concrete example?",

@@ -10,7 +10,7 @@ export default async function LoginPage() {
   const { lang, t } = await getDictionary();
 
   return (
-    <AuthLayout lang={lang} t={t.auth} title={t.auth.logIn} subtitle={t.auth.loginSubtitle}>
+    <AuthLayout lang={lang} t={t.auth} title={t.auth.logIn} subtitle={t.auth.loginSubtitle} brandTagline={t.brand.tagline}>
       <LoginForm t={t.auth} />
     </AuthLayout>
   );

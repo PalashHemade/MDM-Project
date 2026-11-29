@@ -33,12 +33,22 @@ const COMING_SOON: { key: NavKey; Icon: typeof IconHome }[] = [
   { key: "progress", Icon: IconChart },
 ];
 
-export function Sidebar({ nav, active, logoutLabel }: { nav: Dictionary["nav"]; active: string; logoutLabel: string }) {
+export function Sidebar({
+  nav,
+  active,
+  logoutLabel,
+  brandTagline,
+}: {
+  nav: Dictionary["nav"];
+  active: string;
+  logoutLabel: string;
+  brandTagline: string;
+}) {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-black text-white md:flex">
       <div className="flag-stripe-dark h-1 w-full" aria-hidden="true" />
       <div className="px-5 pb-6 pt-6">
-        <Brand tone="dark" href="/dashboard" />
+        <Brand tone="dark" href="/dashboard" tagline={brandTagline} />
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3" aria-label={nav.sectionMain}>

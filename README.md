@@ -1,4 +1,6 @@
-# Einstieg
+# NordStern
+
+*Der Leitstern — the guiding star.*
 
 AI-powered HR interview simulator for international candidates applying for jobs in Germany. See [PLANNING.md](PLANNING.md) for the full architecture, schema, and phased roadmap — this file is just how to get it running and how to use what's built so far.
 
