@@ -285,6 +285,33 @@ export interface Dictionary {
     repeatedHint: string;
     tipsTitle: string;
     tipBasedOn: string;
+    delivery: {
+      title: string;
+      note: string;
+      pace: string;
+      fillers: string;
+      pauses: string;
+      paceValue: string;
+      paceRange: string;
+      paceSlow: string;
+      paceFast: string;
+      paceGood: string;
+      fillersValue: string;
+      fillersHigh: string;
+      fillersGood: string;
+      fillersNotDetected: string;
+      fillerItem: string;
+      tooShort: string;
+      pausesValue: string;
+      pausesHigh: string;
+      pausesGood: string;
+      unclearTitle: string;
+      perAnswerTitle: string;
+      question: string;
+      wpmShort: string;
+      fillersShort: string;
+      longPausesShort: string;
+    };
   };
   auth: {
     email: string;
@@ -691,6 +718,33 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Nutze Synonyme, damit deine Antworten abwechslungsreicher klingen.",
       tipsTitle: "Tipps & Tricks",
       tipBasedOn: "Aus deiner Antwort",
+      delivery: {
+        title: "Deine Sprechweise",
+        note: "Aus {n} gesprochenen Antworten gemessen · zählt nicht zum Job-ready-Wert.",
+        pace: "Sprechtempo",
+        fillers: "Füllwörter",
+        pauses: "Lange Pausen",
+        paceValue: "{n} Wörter/Min.",
+        paceRange: "Angenehm: {low}–{high}",
+        paceSlow: "Du sprichst eher langsam. Übe deine wichtigsten Sätze (Vorstellung, Stärken, Motivation) laut, bis sie flüssig kommen.",
+        paceFast: "Du sprichst recht schnell. Mach nach jedem Hauptgedanken eine kurze Pause – das wirkt ruhig und souverän.",
+        paceGood: "Dein Tempo ist angenehm und gut zu verstehen.",
+        fillersValue: "{n} pro 100 Wörter",
+        fillersHigh: "Statt „äh“ lieber kurz schweigen – eine stille Pause wirkt sicherer als ein Füllwort.",
+        fillersGood: "Kaum Füllwörter – das klingt sicher.",
+        tooShort: "Du hast zu wenig gesprochen, um sie zu bewerten. Beantworte beim nächsten Mal mehr Fragen laut – mindestens ein paar Sätze pro Antwort.",
+        fillerItem: "„{w}“ ×{n}",
+        fillersNotDetected: "Füllwörter wie „äh“ werden bei deutschen Antworten noch nicht erkannt. Zögern zählt stattdessen bei den Pausen.",
+        pausesValue: "{n} über 2 Sekunden",
+        pausesHigh: "Denkpausen sind normal. Überbrücke sie mit Sätzen wie „Das ist eine gute Frage …“ oder „Lassen Sie mich kurz überlegen …“.",
+        pausesGood: "Du sprichst ohne lange Unterbrechungen.",
+        unclearTitle: "Diese Wörter wurden unsicher erkannt – sprich sie beim nächsten Mal etwas deutlicher:",
+        perAnswerTitle: "Pro Antwort",
+        question: "Frage {n}",
+        wpmShort: "Wörter/Min.",
+        fillersShort: "Füllwörter",
+        longPausesShort: "lange Pausen",
+      },
     },
     auth: {
       email: "E-Mail",
@@ -1095,6 +1149,33 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Use synonyms so your answers sound more varied.",
       tipsTitle: "Tips & tricks",
       tipBasedOn: "From your answer",
+      delivery: {
+        title: "How you spoke",
+        note: "Measured from {n} spoken answers · not part of the job-ready score.",
+        pace: "Pace",
+        fillers: "Filler words",
+        pauses: "Long pauses",
+        paceValue: "{n} words/min",
+        paceRange: "Comfortable: {low}–{high}",
+        paceSlow: "You speak rather slowly. Practise your key sentences (introduction, strengths, motivation) out loud until they flow.",
+        paceFast: "You speak quite fast. Pause briefly after each main point – it sounds calm and confident.",
+        paceGood: "Your pace is comfortable and easy to follow.",
+        fillersValue: "{n} per 100 words",
+        fillersHigh: "Instead of “uh”, simply pause for a moment – silence sounds more confident than a filler.",
+        fillersGood: "Hardly any filler words – that sounds confident.",
+        tooShort: "You didn't speak enough for us to rate it. Next time, answer more questions out loud – at least a few sentences each.",
+        fillerItem: "“{w}” ×{n}",
+        fillersNotDetected: "Fillers like “äh” can't be detected in German answers yet. Hesitation counts towards pauses instead.",
+        pausesValue: "{n} longer than 2 seconds",
+        pausesHigh: "Thinking pauses are normal. Bridge them with phrases like “That's a good question …” or “Let me think for a moment …”.",
+        pausesGood: "You speak without long interruptions.",
+        unclearTitle: "These words were hard to recognise – try saying them a little more clearly next time:",
+        perAnswerTitle: "Per answer",
+        question: "Question {n}",
+        wpmShort: "words/min",
+        fillersShort: "fillers",
+        longPausesShort: "long pauses",
+      },
     },
     auth: {
       email: "Email",

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { callOrchestrator, type JobContext } from "./orchestrator";
 import type { Difficulty, Interview, InterviewTurn, Prisma, QuestionCategory } from "@/generated/prisma/client";
 import { Prisma as PrismaNs } from "@/generated/prisma/client";
+import { analyzeAnswer } from "@/lib/speech/delivery";
 
 const DbNull = PrismaNs.DbNull;
 
@@ -173,7 +174,9 @@ export async function processAnswer(
   if (claimed.count === 0) return { status: "ALREADY_ANSWERED" };
 
   try {
-    return await decideAndAdvance(interview, turn, answerText);
+    const result = await decideAndAdvance(interview, turn, answerText);
+    if (speech) await saveSpeechMetric(turn.id, speech, interview.language);
+    return result;
   } catch (err) {
     // Release the claim so the candidate can resubmit instead of being left
     // with an answered turn and no next question (a dead interview).
@@ -182,6 +185,24 @@ export async function processAnswer(
       .catch((releaseErr) => console.error("Failed to release turn claim", releaseErr));
     throw err;
   }
+}
+
+/** Per-answer delivery numbers (pace, pauses, fillers). Best effort: never blocks the interview. */
+async function saveSpeechMetric(turnId: string, speech: SpokenAnswer, language: "DE" | "EN") {
+  const d = analyzeAnswer(speech, language);
+  if (!d) return;
+  const data = {
+    durationSec: speech.durationSec,
+    speakingDurationSec: d.speakingSec,
+    wordsPerMinute: d.wordsPerMinute,
+    pauseCount: d.pauseCount,
+    longPauseCount: d.longPauseCount,
+    fillerWordCount: d.fillerCount,
+    fillerWords: d.fillers,
+  };
+  await prisma.speechMetric
+    .upsert({ where: { turnId }, create: { turnId, ...data }, update: data })
+    .catch((err) => console.error("Failed to save speech metric", err));
 }
 
 async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answerText: string): Promise<ProcessAnswerResult> {
