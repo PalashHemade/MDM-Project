@@ -58,6 +58,43 @@ export interface Dictionary {
     quickProfileTitle: string;
     quickProfileSub: string;
     logout: string;
+    latestTitle: string;
+    latestOpen: string;
+    latestUnrated: string;
+    latestEmpty: string;
+    startFirst: string;
+    progressTitle: string;
+    progressSub: string;
+    progressNeedMore: string;
+    progressEmpty: string;
+    showTable: string;
+    tableDate: string;
+    levelScoreLabel: string;
+    weakestTitle: string;
+    weakestAvg: string;
+    weakestAvgOne: string;
+    continueTitle: string;
+    continueMeta: string;
+    continueCta: string;
+    completedCount: string;
+  };
+  history: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    emptyCta: string;
+    colDate: string;
+    colInterview: string;
+    colAnswers: string;
+    colStatus: string;
+    colScore: string;
+    status: { rated: string; unrated: string; tooShort: string; unfinished: string };
+    open: string;
+    continue: string;
+    rate: string;
+    loadMore: string;
+    backToHistory: string;
+    jobReadyShort: string;
   };
   profile: {
     title: string;
@@ -129,6 +166,32 @@ export interface Dictionary {
     backToDashboard: string;
     newInterview: string;
     errorGeneric: string;
+  };
+  feedback: {
+    title: string;
+    evaluating: string;
+    evaluatingSub: string;
+    unavailable: string;
+    retry: string;
+    tooShort: string;
+    levelScoreLabel: string;
+    jobReadyLabel: string;
+    jobReadyHint: string;
+    bands: { excellent: string; good: string; onTrack: string; practice: string };
+    answeredLabel: string;
+    categoriesTitle: string;
+    categories: { intent: string; grammar: string; vocabulary: string; structure: string; register: string };
+    strengthsTitle: string;
+    recommendationsTitle: string;
+    correctionsTitle: string;
+    youSaid: string;
+    better: string;
+    correctionTypes: { grammar: string; word_order: string; wording: string; register: string };
+    noCorrections: string;
+    repeatedTitle: string;
+    repeatedHint: string;
+    tipsTitle: string;
+    tipBasedOn: string;
   };
   auth: {
     email: string;
@@ -295,6 +358,43 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       quickProfileTitle: "Mein Profil",
       quickProfileSub: "Sprachniveau, Ziele und Hintergrund.",
       logout: "Abmelden",
+      latestTitle: "Letztes Ergebnis",
+      latestOpen: "Auswertung öffnen",
+      latestUnrated: "Noch nicht ausgewertet — öffne das Interview.",
+      latestEmpty: "Noch kein Interview abgeschlossen.",
+      startFirst: "Erstes Interview starten",
+      progressTitle: "Fortschritt",
+      progressSub: "Job-ready-Wert deiner letzten Interviews",
+      progressNeedMore: "Schließe noch ein Interview ab, um deinen Verlauf zu sehen.",
+      progressEmpty: "Noch keine bewerteten Interviews in dieser Sprache.",
+      showTable: "Als Tabelle anzeigen",
+      tableDate: "Datum",
+      levelScoreLabel: "Level-Wert",
+      weakestTitle: "Dein Schwerpunkt",
+      weakestAvg: "⌀ {avg} aus {n} Interviews",
+      weakestAvgOne: "⌀ {avg} aus 1 Interview",
+      continueTitle: "Du hast ein unfertiges Interview",
+      continueMeta: "{n} Fragen beantwortet",
+      continueCta: "Weitermachen",
+      completedCount: "{n} Interviews abgeschlossen",
+    },
+    history: {
+      title: "Verlauf",
+      subtitle: "Alle deine Übungsinterviews mit Ergebnis und Auswertung.",
+      empty: "Du hast noch kein Interview geübt.",
+      emptyCta: "Erstes Interview starten",
+      colDate: "Datum",
+      colInterview: "Interview",
+      colAnswers: "Antworten",
+      colStatus: "Status",
+      colScore: "Ergebnis",
+      status: { rated: "Bewertet", unrated: "Nicht bewertet", tooShort: "Zu kurz", unfinished: "Unfertig" },
+      open: "Ansehen",
+      continue: "Weitermachen",
+      rate: "Auswerten",
+      loadMore: "Mehr laden",
+      backToHistory: "Zurück zum Verlauf",
+      jobReadyShort: "Job-ready",
     },
     profile: {
       title: "Mein Profil",
@@ -361,10 +461,42 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       submitting: "Wird gesendet …",
       thinking: "Der Interviewer denkt nach …",
       completeTitle: "Interview abgeschlossen",
-      completeSub: "Gut gemacht! Die Auswertung folgt in einer späteren Phase.",
+      completeSub: "Gut gemacht! Hier ist deine Auswertung.",
       backToDashboard: "Zurück zur Übersicht",
       newInterview: "Neues Interview",
       errorGeneric: "Deine Antwort konnte nicht gesendet werden. Bitte versuche es erneut.",
+    },
+    feedback: {
+      title: "Deine Auswertung",
+      evaluating: "Dein Interview wird ausgewertet …",
+      evaluatingSub: "Das dauert nur ein paar Sekunden.",
+      unavailable: "Die Auswertung ist gerade nicht verfügbar.",
+      retry: "Erneut versuchen",
+      tooShort: "Dieses Interview ist zu kurz für eine Bewertung.",
+      levelScoreLabel: "Dein Ergebnis auf Stufe {level}",
+      jobReadyLabel: "Job-ready-Wert",
+      jobReadyHint: "Gemessen am Niveau eines echten Bewerbungsgesprächs.",
+      bands: { excellent: "Sehr stark", good: "Gut vorbereitet", onTrack: "Auf gutem Weg", practice: "Weiter üben" },
+      answeredLabel: "{n} Antworten ausgewertet",
+      categoriesTitle: "Bewertung nach Kategorien",
+      categories: {
+        intent: "Absicht & Relevanz",
+        grammar: "Grammatik",
+        vocabulary: "Wortschatz",
+        structure: "Struktur",
+        register: "Professioneller Ton",
+      },
+      strengthsTitle: "Das hast du gut gemacht",
+      recommendationsTitle: "Schnelle Empfehlungen",
+      correctionsTitle: "Kleine Korrekturen",
+      youSaid: "Du hast gesagt",
+      better: "Besser",
+      correctionTypes: { grammar: "Grammatik", word_order: "Satzstellung", wording: "Wortwahl", register: "Ton" },
+      noCorrections: "Keine größeren Fehler gefunden — stark!",
+      repeatedTitle: "Oft wiederholte Wörter",
+      repeatedHint: "Nutze Synonyme, damit deine Antworten abwechslungsreicher klingen.",
+      tipsTitle: "Tipps & Tricks",
+      tipBasedOn: "Aus deiner Antwort",
     },
     auth: {
       email: "E-Mail",
@@ -529,6 +661,43 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       quickProfileTitle: "My Profile",
       quickProfileSub: "Language level, goals and background.",
       logout: "Log out",
+      latestTitle: "Latest result",
+      latestOpen: "Open feedback",
+      latestUnrated: "Not rated yet — open the interview.",
+      latestEmpty: "No interview completed yet.",
+      startFirst: "Start your first interview",
+      progressTitle: "Progress",
+      progressSub: "Job-ready score of your recent interviews",
+      progressNeedMore: "Complete one more interview to see your trend.",
+      progressEmpty: "No rated interviews in this language yet.",
+      showTable: "Show as table",
+      tableDate: "Date",
+      levelScoreLabel: "Level score",
+      weakestTitle: "Your focus area",
+      weakestAvg: "⌀ {avg} over {n} interviews",
+      weakestAvgOne: "⌀ {avg} from 1 interview",
+      continueTitle: "You have an unfinished interview",
+      continueMeta: "{n} questions answered",
+      continueCta: "Continue",
+      completedCount: "{n} interviews completed",
+    },
+    history: {
+      title: "History",
+      subtitle: "All your practice interviews with results and feedback.",
+      empty: "You haven't practised an interview yet.",
+      emptyCta: "Start your first interview",
+      colDate: "Date",
+      colInterview: "Interview",
+      colAnswers: "Answers",
+      colStatus: "Status",
+      colScore: "Score",
+      status: { rated: "Rated", unrated: "Not rated", tooShort: "Too short", unfinished: "Unfinished" },
+      open: "View",
+      continue: "Continue",
+      rate: "Rate",
+      loadMore: "Load more",
+      backToHistory: "Back to history",
+      jobReadyShort: "Job-ready",
     },
     profile: {
       title: "My Profile",
@@ -595,10 +764,42 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       submitting: "Submitting …",
       thinking: "The interviewer is thinking …",
       completeTitle: "Interview complete",
-      completeSub: "Well done! Scoring and feedback arrive in a later phase.",
+      completeSub: "Well done! Here are your results.",
       backToDashboard: "Back to dashboard",
       newInterview: "New interview",
       errorGeneric: "Your answer could not be sent. Please try again.",
+    },
+    feedback: {
+      title: "Your results",
+      evaluating: "Evaluating your interview …",
+      evaluatingSub: "This only takes a few seconds.",
+      unavailable: "Feedback is not available right now.",
+      retry: "Try again",
+      tooShort: "This interview is too short to rate.",
+      levelScoreLabel: "Your score at {level} level",
+      jobReadyLabel: "Job-ready score",
+      jobReadyHint: "Measured against a real job interview.",
+      bands: { excellent: "Excellent", good: "Well prepared", onTrack: "On track", practice: "Keep practising" },
+      answeredLabel: "{n} answers evaluated",
+      categoriesTitle: "Scores by category",
+      categories: {
+        intent: "Intent & relevance",
+        grammar: "Grammar",
+        vocabulary: "Vocabulary",
+        structure: "Structure",
+        register: "Professional tone",
+      },
+      strengthsTitle: "What you did well",
+      recommendationsTitle: "Quick recommendations",
+      correctionsTitle: "Small corrections",
+      youSaid: "You said",
+      better: "Better",
+      correctionTypes: { grammar: "Grammar", word_order: "Word order", wording: "Wording", register: "Tone" },
+      noCorrections: "No major mistakes found — great!",
+      repeatedTitle: "Frequently repeated words",
+      repeatedHint: "Use synonyms so your answers sound more varied.",
+      tipsTitle: "Tips & tricks",
+      tipBasedOn: "From your answer",
     },
     auth: {
       email: "Email",

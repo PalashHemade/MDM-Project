@@ -298,10 +298,15 @@ model CulturalCommunicationAssessment {
 model InterviewFeedback {
   id               String    @id @default(cuid())
   interviewId      String    @unique
+  /// Job-ready score (0–100): plain average of the category scores.
   overallReadiness Int
+  /// Difficulty-adjusted score shown as the headline (see lib/interview/feedback.ts).
+  levelScore       Int?
   mainStrength     String
   mainWeakness     String
   recommendations  String[]  @default([])
+  /// Full end-of-interview report: per-category scores, corrections, tips, strengths.
+  report           Json?
   createdAt        DateTime  @default(now())
   interview        Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
 }

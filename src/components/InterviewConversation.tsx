@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { InterviewTurn, InterviewStatus } from "@/generated/prisma/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
-import { buttonClass, cardBoldClass } from "@/components/ui/styles";
+import { cardBoldClass } from "@/components/ui/styles";
+import { InterviewFeedback } from "@/components/InterviewFeedback";
+import type { FeedbackReport } from "@/lib/interview/feedback";
 import { IconArrowRight, IconCheck, IconSparkle } from "@/components/ui/Icons";
 
 // Mirrors MAX_ANSWER_LENGTH in src/lib/interview/engine.ts (not imported: that module is server-only).
@@ -26,6 +27,9 @@ export function InterviewConversation({
   initialStatus,
   t,
   meta,
+  initialFeedback,
+  tFeedback,
+  difficultyLabels,
   userInitial,
 }: {
   interviewId: string;
@@ -34,6 +38,9 @@ export function InterviewConversation({
   t: Dictionary["interview"];
   meta: string[];
   userInitial: string;
+  initialFeedback: FeedbackReport | null;
+  tFeedback: Dictionary["feedback"];
+  difficultyLabels: Dictionary["enums"]["difficulty"];
 }) {
   const [turns, setTurns] = useState<InterviewTurn[]>(initialTurns);
   const [status, setStatus] = useState<InterviewStatus>(initialStatus);
@@ -42,13 +49,19 @@ export function InterviewConversation({
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const endRef = useRef<HTMLDivElement>(null);
+  const completeRef = useRef<HTMLDivElement>(null);
 
   const currentTurn = turns[turns.length - 1];
   const answeredCount = turns.filter((turn) => turn.transcript).length;
 
-  // Keep the newest question in view as the conversation grows.
+  // Keep the newest question in view as the conversation grows; once the
+  // interview is complete, jump to the top of the results instead.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (status === "COMPLETE") {
+      completeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
   }, [turns.length, submitting, status]);
 
   async function handleSubmit(e?: React.FormEvent) {
@@ -203,24 +216,27 @@ export function InterviewConversation({
       )}
 
       {status === "COMPLETE" && (
-        <div className="fade-up relative overflow-hidden rounded-2xl bg-black p-7 text-white">
-          <div className="flag-stripe-dark absolute inset-x-0 top-0 h-1.5" aria-hidden="true" />
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold text-black">
-            <IconCheck size={24} strokeWidth={3} />
-          </span>
-          <h2 className="display-heavy mt-5 text-3xl">
-            {t.completeTitle}
-            <span className="text-gold">.</span>
-          </h2>
-          <p className="mt-1.5 text-white/70">{t.completeSub}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/interview/setup" className={buttonClass("primary")}>
-              {t.newInterview}
-            </Link>
-            <Link href="/dashboard" className={buttonClass("onDark")}>
-              {t.backToDashboard}
-            </Link>
+        <div ref={completeRef} className="flex scroll-mt-6 flex-col gap-5">
+          <div className="fade-up flex items-center gap-4 rounded-2xl border-2 border-black bg-gold px-5 py-4 text-black">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-gold">
+              <IconCheck size={20} strokeWidth={3} />
+            </span>
+            <div>
+              <h2 className="display-heavy text-xl">
+                {t.completeTitle}
+                <span className="text-red">.</span>
+              </h2>
+              <p className="text-sm font-medium text-black/70">{t.completeSub}</p>
+            </div>
           </div>
+          <InterviewFeedback
+            interviewId={interviewId}
+            initialReport={initialFeedback}
+            t={tFeedback}
+            difficultyLabels={difficultyLabels}
+            newInterviewLabel={t.newInterview}
+            backLabel={t.backToDashboard}
+          />
         </div>
       )}
 
