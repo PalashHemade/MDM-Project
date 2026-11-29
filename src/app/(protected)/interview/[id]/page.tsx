@@ -2,8 +2,10 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { InterviewConversation } from "@/components/InterviewConversation";
+import type { FeedbackReport } from "@/lib/interview/feedback";
 
 export default async function InterviewPage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await getCurrentUserId();
@@ -14,7 +16,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
 
   const interview = await prisma.interview.findUnique({
     where: { id },
-    include: { turns: { orderBy: { sequence: "asc" } }, profile: true },
+    include: { turns: { orderBy: { sequence: "asc" } }, profile: true, feedback: true },
   });
 
   if (!interview || interview.profile.userId !== userId) notFound();
@@ -27,6 +29,12 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
 
   return (
     <AppShell active="interview">
+      <Link
+        href="/history"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition-colors hover:text-red"
+      >
+        <span aria-hidden="true">←</span> {t.history.backToHistory}
+      </Link>
       <InterviewConversation
         interviewId={interview.id}
         initialTurns={interview.turns}
@@ -34,6 +42,9 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         t={t.interview}
         meta={meta}
         userInitial={(interview.profile.name.trim()[0] ?? "?").toUpperCase()}
+        initialFeedback={(interview.feedback?.report as FeedbackReport | null | undefined) ?? null}
+        tFeedback={t.feedback}
+        difficultyLabels={t.enums.difficulty}
       />
     </AppShell>
   );

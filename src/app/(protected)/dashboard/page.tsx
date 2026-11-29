@@ -7,6 +7,9 @@ import { computeProfileCompleteness } from "@/lib/profileCompleteness";
 import { AppShell } from "@/components/AppShell";
 import { buttonClass, cardBoldClass, cardClass } from "@/components/ui/styles";
 import { BauhausShapes } from "@/components/Decor";
+import { ProgressSection } from "@/components/ProgressSection";
+import { getDashboardStats } from "@/lib/interview/history";
+import type { UiLanguage } from "@/lib/i18n/dictionaries";
 import {
   IconArrowRight,
   IconChart,
@@ -19,6 +22,21 @@ import {
   IconUser,
 } from "@/components/ui/Icons";
 
+type Band = "excellent" | "good" | "onTrack" | "practice";
+// Same thresholds as the feedback screen's band headline.
+function bandFor(score: number): Band {
+  if (score >= 85) return "excellent";
+  if (score >= 70) return "good";
+  if (score >= 50) return "onTrack";
+  return "practice";
+}
+
+function formatDay(iso: string, ui: UiLanguage) {
+  return new Intl.DateTimeFormat(ui === "de" ? "de-DE" : "en-GB", { day: "2-digit", month: "short", timeZone: "Europe/Berlin" }).format(
+    new Date(iso),
+  );
+}
+
 export default async function DashboardPage() {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
@@ -26,8 +44,9 @@ export default async function DashboardPage() {
   const profile = await prisma.candidateProfile.findUnique({ where: { userId } });
   if (!profile) redirect("/login");
 
-  const { t } = await getDictionary();
+  const [{ lang, t }, stats] = await Promise.all([getDictionary(), getDashboardStats(profile.id)]);
   const d = t.dashboard;
+  const { latest, unfinished } = stats;
   const completeness = computeProfileCompleteness(profile);
   const firstName = profile.name.split(" ")[0] || profile.name;
 
@@ -48,6 +67,29 @@ export default async function DashboardPage() {
   return (
     <AppShell active="dashboard">
       <div className="fade-up flex flex-col gap-6">
+        {/* Continue an unfinished interview */}
+        {unfinished && (
+          <Link
+            href={`/interview/${unfinished.interviewId}`}
+            className="group flex flex-wrap items-center gap-4 rounded-xl border-2 border-black bg-gold px-5 py-4 text-black shadow-[4px_4px_0_0_var(--black)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-gold">
+              <IconChat size={18} />
+            </span>
+            <span className="min-w-[14rem] flex-1">
+              <span className="block font-bold">{d.continueTitle}</span>
+              <span className="block text-sm text-black/70">
+                {d.continueMeta.replace("{n}", String(unfinished.answered))} · {t.enums.language[unfinished.language]} ·{" "}
+                {t.enums.difficulty[unfinished.difficulty]}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white">
+              {d.continueCta}
+              <IconArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        )}
+
         {/* Hero */}
         <section className="relative overflow-hidden rounded-3xl bg-black p-7 text-white sm:p-9">
           <div className="hero-grid absolute inset-0" aria-hidden="true" />
@@ -110,16 +152,74 @@ export default async function DashboardPage() {
             <span className="mt-2 block text-xs text-ink-faint">{t.enums.targetCompanyType[profile.targetCompanyType]}</span>
           </div>
 
-          <div className={`${cardClass} relative overflow-hidden border-dashed p-5`}>
+          {/* Latest result */}
+          <div className={`${cardClass} relative overflow-hidden p-5`}>
             <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-ink-soft">{d.scoresTitle}</span>
+              <span className="text-[13px] font-medium text-ink-soft">{d.latestTitle}</span>
               <IconChart size={18} className="text-ink-faint" />
             </div>
-            <span className="mt-3 block font-heading text-2xl font-bold text-ink-faint">{d.noDataYet}</span>
-            <span className="mt-2 block text-xs text-ink-faint">{d.scoresSoon}</span>
+            {!latest ? (
+              <>
+                <span className="mt-3 block font-heading text-xl font-bold text-ink-faint">{d.latestEmpty}</span>
+                <Link href="/interview/setup" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red hover:text-red-dark">
+                  {d.startFirst}
+                  <IconArrowRight size={14} />
+                </Link>
+              </>
+            ) : latest.rated && latest.levelScore !== null ? (
+              <>
+                <span className="mt-3 flex items-baseline gap-2">
+                  <span className="font-heading text-4xl font-bold">{latest.levelScore}</span>
+                  <span className="text-sm font-semibold text-ink-soft">{t.feedback.bands[bandFor(latest.levelScore)]}</span>
+                </span>
+                <span className="mt-1 block text-xs text-ink-faint">
+                  {t.history.jobReadyShort} {latest.jobReadyScore} · {t.enums.difficulty[latest.difficulty]}
+                  {latest.date ? ` · ${formatDay(latest.date, lang)}` : ""}
+                </span>
+                <Link
+                  href={`/interview/${latest.interviewId}`}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red hover:text-red-dark"
+                >
+                  {d.latestOpen}
+                  <IconArrowRight size={14} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <span className="mt-3 block text-sm font-medium text-ink-soft">{d.latestUnrated}</span>
+                <Link
+                  href={`/interview/${latest.interviewId}`}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red hover:text-red-dark"
+                >
+                  {d.latestOpen}
+                  <IconArrowRight size={14} />
+                </Link>
+              </>
+            )}
           </div>
         </section>
+
+        <ProgressSection
+          progress={stats.progress}
+          defaultLanguage={stats.defaultLanguage}
+          ui={lang}
+          t={{
+            progressTitle: d.progressTitle,
+            progressSub: d.progressSub,
+            progressNeedMore: d.progressNeedMore,
+            progressEmpty: d.progressEmpty,
+            showTable: d.showTable,
+            tableDate: d.tableDate,
+            weakestTitle: d.weakestTitle,
+            weakestAvg: d.weakestAvg,
+            weakestAvgOne: d.weakestAvgOne,
+          }}
+          categoryLabels={t.feedback.categories}
+          difficultyLabels={t.enums.difficulty}
+          languageLabels={t.enums.language}
+          levelLabel={d.levelScoreLabel}
+        />
 
         <section className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
           {/* Next steps */}
