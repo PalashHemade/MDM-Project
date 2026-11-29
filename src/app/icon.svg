@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>NordStern</title>
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="21.34" fill="#0b0b0b"/>
+    <rect y="21.33" width="64" height="21.34" fill="#dd0000"/>
+    <rect y="42.66" width="64" height="21.34" fill="#ffce00"/>
+  </g>
+  <polygon points="32.00,5.70 38.63,25.37 58.30,32.00 38.63,38.63 32.00,58.30 25.37,38.63 5.70,32.00 25.37,25.37" fill="#0b0b0b"/>
+  <polygon points="32.00,7.70 37.50,26.50 56.30,32.00 37.50,37.50 32.00,56.30 26.50,37.50 7.70,32.00 26.50,26.50" fill="#ffffff"/>
+</svg>

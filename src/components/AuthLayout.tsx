@@ -9,12 +9,14 @@ export function AuthLayout({
   t,
   title,
   subtitle,
+  brandTagline,
   children,
 }: {
   lang: UiLanguage;
   t: Dictionary["auth"];
   title: string;
   subtitle: string;
+  brandTagline: string;
   children: React.ReactNode;
 }) {
   const points = [t.panelPoint1, t.panelPoint2, t.panelPoint3];
@@ -27,7 +29,7 @@ export function AuthLayout({
         <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-red/30 blur-3xl" aria-hidden="true" />
         <div className="flag-stripe-dark-v absolute inset-y-0 left-0 w-2" aria-hidden="true" />
         <div className="relative flex flex-1 flex-col justify-between p-12">
-          <Brand tone="dark" size="lg" />
+          <Brand tone="dark" size="lg" tagline={brandTagline} />
           <div className="max-w-md">
             <BauhausShapes onDark className="mb-10 h-32 w-auto" />
             <h2 className="display-heavy text-[2.15rem] leading-[0.98]">

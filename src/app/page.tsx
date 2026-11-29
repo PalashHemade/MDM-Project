@@ -43,7 +43,7 @@ export default async function LandingPage() {
         {/* Floating glass navigation */}
         <div className="relative mx-auto max-w-6xl px-4 pt-5 sm:px-6">
           <header className="glass flex items-center justify-between gap-4 rounded-2xl px-4 py-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.7)] sm:px-6">
-            <Brand tone="dark" />
+            <Brand tone="dark" tagline={t.brand.tagline} />
             <nav className="hidden items-center gap-7 text-sm font-semibold md:flex" aria-label="Main">
               <a href="#features" className="text-white/75 transition-colors hover:text-gold">
                 {l.navFeatures}
@@ -214,7 +214,7 @@ export default async function LandingPage() {
       <footer className="mt-auto bg-black text-white/60">
         <FlagStripe className="h-1" onDark />
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-sm sm:flex-row">
-          <Brand tone="dark" />
+          <Brand tone="dark" tagline={t.brand.tagline} />
           <span>{l.footer}</span>
         </div>
       </footer>

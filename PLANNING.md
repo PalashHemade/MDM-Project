@@ -504,7 +504,7 @@ Decided visually (mockup built, approved on trust rather than visual review — 
   - Supporting: card white `#FFFFFF`, border gray `#E8E2DA`, muted text `#6B6460`/`#8A837D`, soft tints `#F6E4E0` (red) / `#F6EBD2` (gold)
   - Used sparingly — accents on progress bars, active nav states, one primary button color — not as large blocks.
 - **Typography**: Space Grotesk for headings, IBM Plex Sans for body — chosen over Inter/Roboto/Arial specifically to avoid the generic-AI-product look; Plex Sans also renders German diacritics (ä/ö/ü/ß) cleanly.
-- **Placeholder product name**: "Einstieg" (German for "career entry") — just a placeholder, swap freely.
+- **Product name**: "NordStern" — "the guiding star" (German tagline: "Dein Leitstern"). Replaced the earlier placeholder "Einstieg".
 - Component direction: clean SaaS-style layout (sidebar nav + card-based dashboard), selectable chips/segmented controls/cards for interview setup (company, difficulty, interview type), not default browser form controls.
 
 ## 13. Phase 1 implementation notes

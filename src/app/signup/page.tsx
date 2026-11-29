@@ -10,7 +10,7 @@ export default async function SignupPage() {
   const { lang, t } = await getDictionary();
 
   return (
-    <AuthLayout lang={lang} t={t.auth} title={t.auth.createAccount} subtitle={t.auth.signupSubtitle}>
+    <AuthLayout lang={lang} t={t.auth} title={t.auth.createAccount} subtitle={t.auth.signupSubtitle} brandTagline={t.brand.tagline}>
       <SignupForm t={t.auth} />
     </AuthLayout>
   );
