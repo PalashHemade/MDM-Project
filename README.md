@@ -54,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. **Sign up** at `/signup` (or the landing page). The app is in simplified German by default once you're inside it — click the **DE/EN** pill top-right to switch.
 2. **Fill in your profile** at `/profile` — target location, target company type, German/English level, career goals. The dashboard shows how complete it is.
-3. **Start a practice interview** from the sidebar (**KI-Interview**) or `/interview/setup`: pick interview language, difficulty, and type, then start.
+3. **Start a practice interview** from the sidebar (**KI-Interview**) or `/interview/setup`: pick interview language, difficulty, and type (General or Germany-focused — company/job-focused are marked "soon" until company and job selection exist), then start.
 4. **Answer in the text box.** Each answer is sent to the interview engine, which either asks a follow-up about something specific you just said, or moves to a new question from the bank — it tracks which HR topics (motivation, teamwork, conflict, strengths/weaknesses, etc.) have been covered and won't end the session until the core ones are hit.
 5. The session ends after enough turns and category coverage; a completion screen appears. Scoring/feedback isn't built yet (that's Phase 5+).
 
@@ -71,6 +71,7 @@ Without a real `GOOGLE_AI_API_KEY`, the interview engine can't call Gemini, so i
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Browse the database in a GUI |
 | `npx prisma migrate dev --name <description>` | Create + apply a migration after changing `prisma/schema.prisma` |
+| `npx prisma migrate deploy` | Apply pending migrations (run after pulling new ones) |
 | `npx prisma db seed` | Re-run the question bank seed (safe to re-run, upserts by code) |
 
 ## Project structure

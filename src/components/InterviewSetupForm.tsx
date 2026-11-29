@@ -4,10 +4,40 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
+import { cardClass } from "@/components/ui/styles";
+import { IconArrowRight, IconCheck, IconGlobe, IconChat, IconBuilding, IconBriefcase, IconLock } from "@/components/ui/Icons";
 
 type Difficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 type InterviewType = "GENERAL" | "GERMANY_FOCUSED" | "COMPANY_FOCUSED" | "JOB_FOCUSED";
 type InterviewLanguage = "DE" | "EN";
+
+function Field({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-semibold text-ink">{label}</legend>
+      <p className="mb-3 mt-0.5 text-xs text-ink-faint">{hint}</p>
+      {children}
+    </fieldset>
+  );
+}
+
+const choiceBase =
+  "relative flex cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
+const choice = (selected: boolean) =>
+  `${choiceBase} ${selected ? "border-black bg-black text-white" : "border-border bg-card text-ink hover:border-ink/40"}`;
+
+function SelectedDot({ selected }: { selected: boolean }) {
+  return (
+    <span
+      className={`ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+        selected ? "bg-gold text-black" : "border-2 border-border"
+      }`}
+      aria-hidden="true"
+    >
+      {selected && <IconCheck size={12} strokeWidth={3} />}
+    </span>
+  );
+}
 
 export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
   const router = useRouter();
@@ -15,80 +45,188 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
   const [difficulty, setDifficulty] = useState<Difficulty>("INTERMEDIATE");
   const [type, setType] = useState<InterviewType>("GENERAL");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const difficulties: { value: Difficulty; label: string }[] = [
-    { value: "BEGINNER", label: t.beginner },
-    { value: "INTERMEDIATE", label: t.intermediate },
-    { value: "ADVANCED", label: t.advanced },
+  const languages: { value: InterviewLanguage; label: string; flag: string }[] = [
+    { value: "DE", label: t.german, flag: "DE" },
+    { value: "EN", label: t.english, flag: "EN" },
   ];
-  const types: { value: InterviewType; label: string }[] = [
-    { value: "GENERAL", label: t.general },
-    { value: "GERMANY_FOCUSED", label: t.germanyFocused },
-    { value: "COMPANY_FOCUSED", label: t.companyFocused },
-    { value: "JOB_FOCUSED", label: t.jobFocused },
+  const difficulties: { value: Difficulty; label: string; bars: number }[] = [
+    { value: "BEGINNER", label: t.beginner, bars: 1 },
+    { value: "INTERMEDIATE", label: t.intermediate, bars: 2 },
+    { value: "ADVANCED", label: t.advanced, bars: 3 },
+  ];
+  // Company/job-focused need a company or job posting to select, which doesn't
+  // exist yet (Phases 6–7) — shown as "coming soon" rather than silently
+  // behaving like a general interview. Server enforces the same list.
+  const types: { value: InterviewType; label: string; sub: string; Icon: typeof IconChat; available: boolean }[] = [
+    { value: "GENERAL", label: t.general, sub: t.generalSub, Icon: IconChat, available: true },
+    { value: "GERMANY_FOCUSED", label: t.germanyFocused, sub: t.germanyFocusedSub, Icon: IconGlobe, available: true },
+    { value: "COMPANY_FOCUSED", label: t.companyFocused, sub: t.companyFocusedSub, Icon: IconBuilding, available: false },
+    { value: "JOB_FOCUSED", label: t.jobFocused, sub: t.jobFocusedSub, Icon: IconBriefcase, available: false },
   ];
 
   async function handleStart() {
     setLoading(true);
-    const res = await fetch("/api/interviews", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language, difficulty, type }),
-    });
-    if (!res.ok) {
+    setError(null);
+    try {
+      const res = await fetch("/api/interviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, difficulty, type }),
+      });
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+      if (!res.ok) {
+        setError(t.errorGeneric);
+        setLoading(false);
+        return;
+      }
+      const data = await res.json();
+      router.push(`/interview/${data.interviewId}`);
+    } catch {
+      setError(t.errorGeneric);
       setLoading(false);
-      return;
     }
-    const data = await res.json();
-    router.push(`/interview/${data.interviewId}`);
   }
 
-  const chip = (selected: boolean) =>
-    `cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-150 ${
-      selected
-        ? "border-red bg-red-tint text-red hover:bg-[#f0d3cd]"
-        : "border-border bg-card text-ink hover:border-ink/30 hover:bg-ground"
-    }`;
+  const tips = [t.tip1, t.tip2, t.tip3];
+  const selectedType = types.find((ty) => ty.value === type)!;
 
   return (
-    <div className="flex max-w-xl flex-col gap-6 rounded-2xl border border-border bg-card p-6">
-      <div>
-        <span className="mb-2 block text-[13px] font-semibold">{t.languageLabel}</span>
-        <div className="flex gap-2">
-          <button type="button" className={chip(language === "DE")} onClick={() => setLanguage("DE")}>
-            {t.german}
-          </button>
-          <button type="button" className={chip(language === "EN")} onClick={() => setLanguage("EN")}>
-            {t.english}
-          </button>
-        </div>
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className={`${cardClass} flex flex-col gap-8 p-6 sm:p-7`}>
+        <Field label={t.languageLabel} hint={t.languageHint}>
+          <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+            {languages.map((l) => (
+              <button key={l.value} type="button" aria-pressed={language === l.value} className={choice(language === l.value)} onClick={() => setLanguage(l.value)}>
+                <span
+                  className={`flex h-7 w-9 items-center justify-center rounded-md text-[11px] font-bold ${
+                    language === l.value ? "bg-white/15 text-gold" : "bg-ground text-ink-soft"
+                  }`}
+                >
+                  {l.flag}
+                </span>
+                {l.label}
+                <SelectedDot selected={language === l.value} />
+              </button>
+            ))}
+          </div>
+        </Field>
+
+        <Field label={t.difficultyLabel} hint={t.difficultyHint}>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {difficulties.map((d) => {
+              const selected = difficulty === d.value;
+              return (
+                <button key={d.value} type="button" aria-pressed={selected} className={choice(selected)} onClick={() => setDifficulty(d.value)}>
+                  <span className="flex items-end gap-0.5" aria-hidden="true">
+                    {[1, 2, 3].map((b) => (
+                      <span
+                        key={b}
+                        className={`w-1.5 rounded-sm ${b === 1 ? "h-2" : b === 2 ? "h-3" : "h-4"} ${
+                          b <= d.bars ? (selected ? "bg-gold" : "bg-red") : selected ? "bg-white/25" : "bg-border"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                  {d.label}
+                  <SelectedDot selected={selected} />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+
+        <Field label={t.typeLabel} hint={t.typeHint}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {types.map(({ value, label, sub, Icon, available }) => {
+              if (!available) {
+                return (
+                  <div
+                    key={value}
+                    className="flex cursor-not-allowed items-center gap-3 rounded-xl border-2 border-dashed border-border bg-ground/60 px-4 py-3 text-sm text-ink-faint"
+                    aria-disabled="true"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-border/60">
+                      <IconLock size={16} />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block font-semibold">{label}</span>
+                      <span className="block text-xs">{sub}</span>
+                    </span>
+                    <span className="rounded-full bg-border/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">{t.soon}</span>
+                  </div>
+                );
+              }
+              const selected = type === value;
+              return (
+                <button key={value} type="button" aria-pressed={selected} className={choice(selected)} onClick={() => setType(value)}>
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${selected ? "bg-red text-white" : "bg-ground text-ink"}`}
+                  >
+                    <Icon size={18} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block">{label}</span>
+                    <span className={`block text-xs font-normal ${selected ? "text-white/65" : "text-ink-faint"}`}>{sub}</span>
+                  </span>
+                  <SelectedDot selected={selected} />
+                </button>
+              );
+            })}
+          </div>
+        </Field>
       </div>
 
-      <div>
-        <span className="mb-2 block text-[13px] font-semibold">{t.difficultyLabel}</span>
-        <div className="flex gap-2">
-          {difficulties.map((d) => (
-            <button key={d.value} type="button" className={chip(difficulty === d.value)} onClick={() => setDifficulty(d.value)}>
-              {d.label}
-            </button>
-          ))}
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+        <div className="relative overflow-hidden rounded-2xl bg-black p-6 text-white">
+          <div className="flag-stripe-dark absolute inset-x-0 top-0 h-1" aria-hidden="true" />
+          <dl className="flex flex-col gap-3 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-white/55">{t.languageLabel}</dt>
+              <dd className="font-semibold">{languages.find((l) => l.value === language)!.label}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-white/55">{t.difficultyLabel}</dt>
+              <dd className="font-semibold">{difficulties.find((d) => d.value === difficulty)!.label}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-white/55">{t.typeLabel}</dt>
+              <dd className="font-semibold text-gold">{selectedType.label}</dd>
+            </div>
+          </dl>
+          {error && (
+            <p role="alert" className="mt-4 rounded-lg bg-red/20 px-3 py-2 text-sm text-white">
+              {error}
+            </p>
+          )}
+          <Button type="button" onClick={handleStart} disabled={loading} className="mt-6 w-full py-3">
+            {loading ? t.starting : t.startButton}
+            {!loading && <IconArrowRight size={18} />}
+          </Button>
         </div>
-      </div>
 
-      <div>
-        <span className="mb-2 block text-[13px] font-semibold">{t.typeLabel}</span>
-        <div className="grid grid-cols-2 gap-2">
-          {types.map((ty) => (
-            <button key={ty.value} type="button" className={chip(type === ty.value)} onClick={() => setType(ty.value)}>
-              {ty.label}
-            </button>
-          ))}
+        <div className={`${cardClass} p-5`}>
+          <h2 className="text-sm font-semibold">{t.tipsTitle}</h2>
+          <ol className="mt-3 flex flex-col gap-3">
+            {tips.map((tip, i) => (
+              <li key={tip} className="flex gap-3 text-sm text-ink-soft">
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    ["bg-black text-white", "bg-red text-white", "bg-gold text-black"][i]
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                {tip}
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-
-      <Button type="button" onClick={handleStart} disabled={loading} className="w-fit">
-        {t.startButton}
-      </Button>
+      </aside>
     </div>
   );
 }

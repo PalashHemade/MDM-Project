@@ -1,49 +1,85 @@
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Brand } from "@/components/Brand";
+import { LogoutButton } from "@/components/LogoutButton";
+import {
+  IconHome,
+  IconUser,
+  IconFile,
+  IconChat,
+  IconBriefcase,
+  IconBuilding,
+  IconBook,
+  IconClock,
+  IconLanguage,
+  IconChart,
+} from "@/components/ui/Icons";
 
-const items: { key: keyof Dictionary["nav"]; href: string }[] = [
-  { key: "dashboard", href: "/dashboard" },
-  { key: "profile", href: "/profile" },
-  { key: "cv", href: "/cv" },
-  { key: "interview", href: "/interview/setup" },
+type NavKey = keyof Dictionary["nav"];
+
+export const NAV_ITEMS: { key: NavKey; href: string; Icon: typeof IconHome }[] = [
+  { key: "dashboard", href: "/dashboard", Icon: IconHome },
+  { key: "profile", href: "/profile", Icon: IconUser },
+  { key: "cv", href: "/cv", Icon: IconFile },
+  { key: "interview", href: "/interview/setup", Icon: IconChat },
 ];
 
-const comingSoon: (keyof Dictionary["nav"])[] = ["jobs", "companies", "prep", "history", "german", "progress"];
+const COMING_SOON: { key: NavKey; Icon: typeof IconHome }[] = [
+  { key: "jobs", Icon: IconBriefcase },
+  { key: "companies", Icon: IconBuilding },
+  { key: "prep", Icon: IconBook },
+  { key: "history", Icon: IconClock },
+  { key: "german", Icon: IconLanguage },
+  { key: "progress", Icon: IconChart },
+];
 
-export function Sidebar({ nav, active }: { nav: Dictionary["nav"]; active: string }) {
+export function Sidebar({ nav, active, logoutLabel }: { nav: Dictionary["nav"]; active: string; logoutLabel: string }) {
   return (
-    <div className="flex w-60 shrink-0 flex-col gap-1 border-r border-border px-4 py-7">
-      <div className="flex items-center gap-2.5 px-2.5 pb-6">
-        <div className="h-7 w-7 rounded-lg bg-red" />
-        <span className="font-heading text-lg font-bold">Einstieg</span>
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-black text-white md:flex">
+      <div className="flag-stripe-dark h-1 w-full" aria-hidden="true" />
+      <div className="px-5 pb-6 pt-6">
+        <Brand tone="dark" href="/dashboard" />
       </div>
 
-      {items.map((item) => (
-        <Link
-          key={item.key}
-          href={item.href}
-          className={`flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 ${
-            active === item.key ? "bg-red-tint text-red" : "text-ink-soft hover:bg-ground hover:text-ink"
-          }`}
-        >
-          {nav[item.key]}
-        </Link>
-      ))}
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3" aria-label={nav.sectionMain}>
+        <span className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{nav.sectionMain}</span>
+        {NAV_ITEMS.map(({ key, href, Icon }) => {
+          const isActive = active === key;
+          return (
+            <Link
+              key={key}
+              href={href}
+              aria-current={isActive ? "page" : undefined}
+              className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                isActive ? "bg-red text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              {isActive && <span className="absolute inset-y-1.5 -left-3 w-1 rounded-r bg-gold" aria-hidden="true" />}
+              <Icon size={18} />
+              {nav[key]}
+            </Link>
+          );
+        })}
 
-      <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
-        {comingSoon.map((key) => (
+        <span className="mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{nav.sectionSoon}</span>
+        {COMING_SOON.map(({ key, Icon }) => (
           <span
             key={key}
-            className="flex items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-sm font-medium text-ink-faint"
-            title="Coming in a later phase"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-white/35"
+            title={nav.comingLater}
           >
-            {nav[key]}
-            <span className="rounded-full bg-border/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
-              Soon
+            <Icon size={18} />
+            <span className="flex-1">{nav[key]}</span>
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gold/80">
+              {nav.soon}
             </span>
           </span>
         ))}
+      </nav>
+
+      <div className="border-t border-white/10 p-3">
+        <LogoutButton label={logoutLabel} />
       </div>
-    </div>
+    </aside>
   );
 }

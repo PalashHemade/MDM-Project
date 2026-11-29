@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { generateJson } from "@/lib/llm/gemini";
 import type {
   CandidateProfile,
@@ -33,18 +34,31 @@ Respond with ONLY a JSON object, no markdown, matching exactly this shape:
 Set "action" to "follow_up" only when there is a genuinely useful, specific follow-up about something the candidate just said (especially if vague). Otherwise "next_bank_question".
 When action is "follow_up": fill BOTH followUpQuestionDe and followUpQuestionEn (German/English translations of the same question), addressing the candidate formally ("Sie") in German. When action is "next_bank_question": set both to null.`;
 
-export interface OrchestratorClaim {
-  topic: string;
-  claimText: string;
-  isVague: boolean;
-}
+const orchestratorSchema = z.object({
+  claims: z
+    .array(
+      z.object({
+        topic: z.string().trim().min(1).max(80).transform((t) => t.toLowerCase()),
+        claimText: z.string().trim().min(1).max(1000),
+        isVague: z.boolean().nullish().transform((v) => v ?? false),
+      }),
+    )
+    .transform((claims) => claims.slice(0, 10)),
+  action: z.enum(["follow_up", "next_bank_question"]),
+  followUpQuestionDe: z.string().trim().max(600).nullish().transform((v) => v || null),
+  followUpQuestionEn: z.string().trim().max(600).nullish().transform((v) => v || null),
+});
 
-export interface OrchestratorResult {
-  claims: OrchestratorClaim[];
-  action: "follow_up" | "next_bank_question";
-  followUpQuestionDe: string | null;
-  followUpQuestionEn: string | null;
-}
+export type OrchestratorResult = z.infer<typeof orchestratorSchema>;
+export type OrchestratorClaim = OrchestratorResult["claims"][number];
+
+const INTERVIEW_TYPE_DESCRIPTIONS: Record<Interview["type"], string> = {
+  GENERAL: "General HR interview",
+  GERMANY_FOCUSED:
+    "Germany-focused HR interview — where natural, steer follow-ups toward motivation for Germany, relocation, German workplace culture and language",
+  COMPANY_FOCUSED: "Company-focused HR interview",
+  JOB_FOCUSED: "Job-focused HR interview",
+};
 
 interface OrchestratorArgs {
   profile: CandidateProfile;
@@ -81,6 +95,7 @@ function buildUserPrompt(args: OrchestratorArgs): string {
 - Target location: ${profile.targetLocation}
 - Target company type: ${profile.targetCompanyType}
 - German level: ${profile.germanLevel}
+- English level: ${profile.englishLevel}
 - Career goals: ${profile.careerGoals ?? "(not specified)"}
 - Hobbies/interests: ${[...profile.hobbies, ...profile.interests].join(", ") || "(not specified)"}
 
@@ -92,6 +107,7 @@ ${projectLines}
 Skills: ${skillLines}
 
 Interview language: ${interview.language === "EN" ? "English" : "German (formal 'Sie')"}
+Interview type: ${INTERVIEW_TYPE_DESCRIPTIONS[interview.type]}
 Difficulty: ${interview.difficulty}
 
 Conversation so far:
@@ -105,9 +121,9 @@ Latest candidate answer: "${latestAnswer}"`;
 }
 
 export async function callOrchestrator(args: OrchestratorArgs): Promise<OrchestratorResult> {
-  const result = await generateJson<OrchestratorResult>(SYSTEM_INSTRUCTION, buildUserPrompt(args));
+  const result = await generateJson(SYSTEM_INSTRUCTION, buildUserPrompt(args), orchestratorSchema);
 
-  if (!result || !Array.isArray(result.claims) || !result.action) {
+  if (!result) {
     // Deterministic fallback keeps the interview moving even without a working API key.
     return { claims: [], action: "next_bank_question", followUpQuestionDe: null, followUpQuestionEn: null };
   }

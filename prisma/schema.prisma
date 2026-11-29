@@ -230,6 +230,7 @@ model InterviewTurn {
   interview                Interview         @relation(fields: [interviewId], references: [id], onDelete: Cascade)
   speechMetric             SpeechMetric?
 
+  @@unique([interviewId, sequence])
   @@index([interviewId])
 }
 

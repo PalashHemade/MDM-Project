@@ -1,16 +1,31 @@
 @import "tailwindcss";
 
+/*
+ * German flag palette — Schwarz · Rot · Gold.
+ * Red is the action colour (buttons, active states). Gold is a highlight and
+ * only sits on black or as a fill under black text (gold on white fails
+ * contrast). Black carries the chrome: sidebar, hero bands, headings.
+ */
 :root {
-  --ground: #faf7f2;
-  --ink: #1e1b19;
-  --ink-soft: #6b6460;
-  --ink-faint: #8a837d;
+  --ground: #f6f4ef;
+  --ink: #111111;
+  --ink-soft: #4a4744;
+  --ink-faint: #7a7672;
   --card: #ffffff;
-  --border-c: #e8e2da;
-  --red: #b3402c;
-  --red-tint: #f6e4e0;
-  --gold: #c99a2e;
-  --gold-tint: #f6ebd2;
+  --border-c: #e4e0d8;
+
+  --black: #0b0b0b;
+  --black-soft: #1c1c1c;
+  --black-line: #2e2e2e;
+
+  --red: #dd0000;
+  --red-dark: #b30000;
+  --red-deep: #8f0000;
+  --red-tint: #fde8e8;
+
+  --gold: #ffce00;
+  --gold-dark: #e6b800;
+  --gold-tint: #fff5cc;
 }
 
 @theme inline {
@@ -20,10 +35,20 @@
   --color-ink-faint: var(--ink-faint);
   --color-card: var(--card);
   --color-border: var(--border-c);
+
+  --color-black: var(--black);
+  --color-black-soft: var(--black-soft);
+  --color-black-line: var(--black-line);
+
   --color-red: var(--red);
+  --color-red-dark: var(--red-dark);
+  --color-red-deep: var(--red-deep);
   --color-red-tint: var(--red-tint);
+
   --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
   --color-gold-tint: var(--gold-tint);
+
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
 }
@@ -39,4 +64,70 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading), sans-serif;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--black);
+}
+
+/* The tricolour: horizontal (top bars, card accents) and vertical (panels). */
+.flag-stripe {
+  background: linear-gradient(
+    to right,
+    var(--black) 0 33.333%,
+    var(--red) 33.333% 66.666%,
+    var(--gold) 66.666% 100%
+  );
+}
+.flag-stripe-v {
+  background: linear-gradient(
+    to bottom,
+    var(--black) 0 33.333%,
+    var(--red) 33.333% 66.666%,
+    var(--gold) 66.666% 100%
+  );
+}
+
+/* On black surfaces the black third would vanish — use a visible charcoal. */
+.flag-stripe-dark {
+  background: linear-gradient(
+    to right,
+    #3d3d3d 0 33.333%,
+    var(--red) 33.333% 66.666%,
+    var(--gold) 66.666% 100%
+  );
+}
+.flag-stripe-dark-v {
+  background: linear-gradient(
+    to bottom,
+    #3d3d3d 0 33.333%,
+    var(--red) 33.333% 66.666%,
+    var(--gold) 66.666% 100%
+  );
+}
+
+/* Subtle grid texture for dark hero bands. */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 0.35s ease-out both;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

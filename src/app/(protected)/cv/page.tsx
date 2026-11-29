@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, PageHeader } from "@/components/AppShell";
 import { CvUploadReview } from "@/components/CvUploadReview";
 
 export default async function CvPage() {
@@ -11,7 +11,11 @@ export default async function CvPage() {
 
   const profile = await prisma.candidateProfile.findUnique({
     where: { userId },
-    include: { experiences: true, projects: true, skills: true },
+    include: {
+      experiences: { orderBy: { startDate: "desc" } },
+      projects: true,
+      skills: true,
+    },
   });
   if (!profile) redirect("/login");
 
@@ -19,16 +23,19 @@ export default async function CvPage() {
 
   return (
     <AppShell active="cv">
-      <div className="flex flex-col gap-6 pt-2">
-        <div>
-          <h1 className="text-2xl font-semibold">{t.cv.title}</h1>
-          <p className="mt-1 text-sm text-ink-soft">{t.cv.subtitle}</p>
-        </div>
+      <div className="fade-up">
+        <PageHeader eyebrow={t.nav.cv} title={t.cv.title} subtitle={t.cv.subtitle} />
         <CvUploadReview
           t={t.cv}
-          existingExperiences={profile.experiences}
-          existingProjects={profile.projects}
-          existingSkills={profile.skills}
+          existing={{
+            degree: profile.degree,
+            university: profile.university,
+            hobbies: profile.hobbies,
+            interests: profile.interests,
+            experiences: profile.experiences,
+            projects: profile.projects,
+            skills: profile.skills,
+          }}
         />
       </div>
     </AppShell>

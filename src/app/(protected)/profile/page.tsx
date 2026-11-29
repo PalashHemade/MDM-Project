@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, PageHeader } from "@/components/AppShell";
 import { ProfileForm } from "@/components/ProfileForm";
 
 export default async function ProfilePage() {
@@ -16,12 +16,9 @@ export default async function ProfilePage() {
 
   return (
     <AppShell active="profile">
-      <div className="flex flex-col gap-6 pt-2">
-        <div>
-          <h1 className="text-2xl font-semibold">{t.profile.title}</h1>
-          <p className="mt-1 text-sm text-ink-soft">{t.profile.subtitle}</p>
-        </div>
-        <ProfileForm profile={profile} t={t.profile} />
+      <div className="fade-up">
+        <PageHeader eyebrow={t.nav.profile} title={t.profile.title} subtitle={t.profile.subtitle} />
+        <ProfileForm profile={profile} t={t.profile} enums={t.enums} />
       </div>
     </AppShell>
   );

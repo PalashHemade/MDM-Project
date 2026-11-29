@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import type { UiLanguage } from "@/lib/i18n/dictionaries";
 
-export function LanguageToggle({ current }: { current: UiLanguage }) {
+export function LanguageToggle({ current, tone = "light" }: { current: UiLanguage; tone?: "light" | "dark" }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -14,23 +14,35 @@ export function LanguageToggle({ current }: { current: UiLanguage }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ lang }),
-    }).then(() => {
-      startTransition(() => router.refresh());
-    });
+    })
+      .then((res) => {
+        if (res.ok) startTransition(() => router.refresh());
+      })
+      .catch(() => {
+        // Network failure: the toggle simply stays on the current language.
+      });
   }
 
-  const pillBase = "cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-150";
-  const active = "bg-red text-white hover:bg-[#9c3625]";
-  const inactive = "text-ink-soft hover:bg-border/60 hover:text-ink";
+  const dark = tone === "dark";
+  const wrap = dark ? "bg-white/10 ring-1 ring-white/15" : "bg-card ring-1 ring-border";
+  const pill =
+    "cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold tracking-wide transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
+  const active = dark ? "bg-gold text-black" : "bg-black text-white";
+  const inactive = dark ? "text-white/70 hover:text-white" : "text-ink-soft hover:text-ink";
 
   return (
-    <div className="flex items-center gap-1 rounded-full bg-[var(--color-border)]/40 p-1" aria-busy={isPending}>
-      <button type="button" onClick={() => setLang("de")} className={`${pillBase} ${current === "de" ? active : inactive}`}>
-        DE
-      </button>
-      <button type="button" onClick={() => setLang("en")} className={`${pillBase} ${current === "en" ? active : inactive}`}>
-        EN
-      </button>
+    <div className={`flex items-center gap-0.5 rounded-full p-1 ${wrap}`} aria-busy={isPending} role="group" aria-label="Language">
+      {(["de", "en"] as const).map((lang) => (
+        <button
+          key={lang}
+          type="button"
+          onClick={() => setLang(lang)}
+          aria-pressed={current === lang}
+          className={`${pill} ${current === lang ? active : inactive}`}
+        >
+          {lang.toUpperCase()}
+        </button>
+      ))}
     </div>
   );
 }

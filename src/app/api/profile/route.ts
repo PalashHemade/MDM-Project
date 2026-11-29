@@ -11,20 +11,23 @@ const targetCompanyTypeValues = Object.values(TargetCompanyType) as unknown as [
   ...TargetCompanyType[],
 ];
 
+const shortText = z.string().trim().max(200).optional().nullable();
+const tagList = z.array(z.string().trim().min(1).max(80)).max(30).optional();
+
 const profileSchema = z.object({
-  name: z.string().min(1),
-  currentCountry: z.string().optional().nullable(),
-  degree: z.string().optional().nullable(),
-  university: z.string().optional().nullable(),
+  name: z.string().trim().min(1).max(120),
+  currentCountry: shortText,
+  degree: shortText,
+  university: shortText,
   germanLevel: z.enum(cefrValues).optional(),
   englishLevel: z.enum(cefrValues).optional(),
   targetLocation: z.enum(targetLocationValues).optional(),
   targetCompanyType: z.enum(targetCompanyTypeValues).optional(),
-  preferredCities: z.array(z.string()).optional(),
-  workAuthorizationStatus: z.string().optional().nullable(),
-  careerGoals: z.string().optional().nullable(),
-  hobbies: z.array(z.string()).optional(),
-  interests: z.array(z.string()).optional(),
+  preferredCities: tagList,
+  workAuthorizationStatus: shortText,
+  careerGoals: z.string().trim().max(2000).optional().nullable(),
+  hobbies: tagList,
+  interests: tagList,
 });
 
 export async function GET() {

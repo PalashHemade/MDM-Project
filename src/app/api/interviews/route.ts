@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { startInterview } from "@/lib/interview/engine";
-import { Difficulty, InterviewType, InterviewLanguage } from "@/generated/prisma/enums";
+import { startInterview, AVAILABLE_INTERVIEW_TYPES } from "@/lib/interview/engine";
+import { Difficulty, InterviewLanguage } from "@/generated/prisma/enums";
 
 const setupSchema = z.object({
-  language: z.enum(Object.values(InterviewLanguage) as [string, ...string[]]).default("DE"),
-  difficulty: z.enum(Object.values(Difficulty) as [string, ...string[]]).default("INTERMEDIATE"),
-  type: z.enum(Object.values(InterviewType) as [string, ...string[]]).default("GENERAL"),
+  language: z.enum(InterviewLanguage).default("DE"),
+  difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
+  type: z.enum(AVAILABLE_INTERVIEW_TYPES).default("GENERAL"),
 });
 
 export async function POST(req: NextRequest) {
@@ -26,9 +26,9 @@ export async function POST(req: NextRequest) {
 
   const { interview, turn } = await startInterview(
     profile.id,
-    parsed.data.language as "DE" | "EN",
-    parsed.data.difficulty as Difficulty,
-    parsed.data.type as InterviewType,
+    parsed.data.language,
+    parsed.data.difficulty,
+    parsed.data.type,
   );
 
   return NextResponse.json({ interviewId: interview.id, turn }, { status: 201 });

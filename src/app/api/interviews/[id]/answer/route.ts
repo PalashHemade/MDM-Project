@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
-import { processAnswer } from "@/lib/interview/engine";
+import { processAnswer, MAX_ANSWER_LENGTH } from "@/lib/interview/engine";
 
 const answerSchema = z.object({
-  turnId: z.string().min(1),
-  answerText: z.string().min(1),
+  turnId: z.string().min(1).max(64),
+  answerText: z.string().trim().min(1).max(MAX_ANSWER_LENGTH),
 });
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -20,8 +20,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 
-  const interview = await prisma.interview.findUnique({ where: { id }, include: { profile: true } });
-  if (!interview || interview.profile.userId !== userId) {
+  const interview = await prisma.interview.findFirst({ where: { id, profile: { userId } } });
+  if (!interview) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   if (interview.status === "COMPLETE") {
@@ -32,10 +32,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!turn || turn.interviewId !== interview.id) {
     return NextResponse.json({ error: "Turn not found" }, { status: 404 });
   }
-  if (turn.answeredAt) {
-    return NextResponse.json({ error: "Turn already answered" }, { status: 409 });
-  }
 
   const result = await processAnswer(interview, turn, parsed.data.answerText);
+  if (result.status === "ALREADY_ANSWERED") {
+    return NextResponse.json({ error: "Turn already answered" }, { status: 409 });
+  }
   return NextResponse.json(result);
 }

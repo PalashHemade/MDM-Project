@@ -19,9 +19,22 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
 
   if (!interview || interview.profile.userId !== userId) notFound();
 
+  const meta = [
+    t.enums.language[interview.language],
+    t.enums.difficulty[interview.difficulty],
+    t.enums.interviewType[interview.type],
+  ];
+
   return (
     <AppShell active="interview">
-      <InterviewConversation interviewId={interview.id} initialTurns={interview.turns} initialStatus={interview.status} t={t.interview} />
+      <InterviewConversation
+        interviewId={interview.id}
+        initialTurns={interview.turns}
+        initialStatus={interview.status}
+        t={t.interview}
+        meta={meta}
+        userInitial={(interview.profile.name.trim()[0] ?? "?").toUpperCase()}
+      />
     </AppShell>
   );
 }
