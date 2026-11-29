@@ -2,6 +2,7 @@ import { z } from "zod";
 import { generateJson } from "@/lib/llm/gemini";
 import type { CandidateProfile, Interview, InterviewTurn } from "@/generated/prisma/client";
 import type { UiLanguage } from "@/lib/i18n/dictionaries";
+import { buildDeliveryReport, readSpeech, type DeliveryReport } from "@/lib/speech/delivery";
 
 /*
  * End-of-interview feedback.
@@ -53,6 +54,10 @@ export interface FeedbackReport {
   tips: { title: string; detail: string; basedOn: string }[];
   repeatedWords: { word: string; count: number }[];
   answeredCount: number;
+  /** How the candidate spoke (spoken answers only). Not part of the job-ready average. */
+  delivery?: DeliveryReport | null;
+  /** Some answers were spoken, but too few words to score delivery fairly. */
+  deliveryTooShort?: boolean;
 }
 
 // ---------------------------------------------------------------- repetition stats
@@ -283,6 +288,12 @@ export async function generateFeedback(
   );
   if (!result) return { status: "UNAVAILABLE" };
 
+  const spoken = answered.flatMap((t) => {
+    const speech = readSpeech(t.transcriptWordTimestamps);
+    return speech ? [{ sequence: t.sequence, speech }] : [];
+  });
+  const delivery = buildDeliveryReport(spoken, interview.language, (score) => levelAdjust(score, interview.difficulty));
+
   const categories = Object.fromEntries(
     FEEDBACK_CATEGORIES.map((key) => {
       const { score, reason } = result.categories[key];
@@ -310,6 +321,8 @@ export async function generateFeedback(
       tips: verifyTips(result.tips, answers),
       repeatedWords,
       answeredCount: answered.length,
+      delivery,
+      deliveryTooShort: spoken.length > 0 && !delivery,
     },
   };
 }

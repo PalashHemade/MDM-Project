@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { FeedbackReport, FeedbackCategory } from "@/lib/interview/feedback";
+import type { DeliveryReport } from "@/lib/speech/delivery";
 import { Button } from "@/components/ui/Button";
 import { buttonClass, cardBoldClass, cardClass } from "@/components/ui/styles";
 import { IconArrowRight, IconCheck, IconSparkle, IconTarget } from "@/components/ui/Icons";
@@ -55,6 +56,117 @@ function SectionTitle({ children, accent }: { children: React.ReactNode; accent:
       <span className={`h-4 w-1.5 rounded-sm ${accent}`} aria-hidden="true" />
       {children}
     </h3>
+  );
+}
+
+const fill = (s: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
+
+function barColor(score: number) {
+  return score >= 70 ? "bg-black" : score >= 50 ? "bg-gold" : "bg-red";
+}
+
+/** Phase 5: how the candidate spoke — pace, filler words, long pauses, unclear words. */
+function DeliverySection({ d, t }: { d: DeliveryReport; t: Dictionary["feedback"]["delivery"] }) {
+  const metrics = [
+    {
+      key: "pace",
+      label: t.pace,
+      score: d.pace.score,
+      value: fill(t.paceValue, { n: d.pace.wordsPerMinute }),
+      sub: fill(t.paceRange, { low: d.pace.range[0], high: d.pace.range[1] }),
+      advice: d.pace.verdict === "slow" ? t.paceSlow : d.pace.verdict === "fast" ? t.paceFast : t.paceGood,
+    },
+    {
+      key: "fillers",
+      label: t.fillers,
+      score: d.fillers.score,
+      value: d.fillers.score === null ? "" : fill(t.fillersValue, { n: d.fillers.per100Words }),
+      sub: d.fillers.top.map((f) => fill(t.fillerItem, { w: f.word, n: f.count })).join(" · "),
+      advice: d.fillers.score === null ? t.fillersNotDetected : d.fillers.score < 100 ? t.fillersHigh : t.fillersGood,
+    },
+    {
+      key: "pauses",
+      label: t.pauses,
+      score: d.pauses.score,
+      value: fill(t.pausesValue, { n: d.pauses.longCount }),
+      sub: "",
+      advice: d.pauses.score < 100 ? t.pausesHigh : t.pausesGood,
+    },
+  ];
+
+  return (
+    <section className={`${cardBoldClass} p-6`} aria-labelledby="delivery-title">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h3 id="delivery-title" className="flex items-center gap-2.5 text-base font-bold">
+            <span className="h-4 w-1.5 rounded-sm bg-gold" aria-hidden="true" />
+            🎤 {t.title}
+          </h3>
+          <p className="mt-1 text-xs text-ink-faint">{fill(t.note, { n: d.spokenAnswers })}</p>
+        </div>
+        <span className="text-sm">
+          <span className="font-heading text-3xl font-bold">{d.levelScore}</span>
+          {d.score !== d.levelScore && <span className="ml-2 text-xs text-ink-faint">({d.score})</span>}
+        </span>
+      </div>
+
+      <ul className="mt-5 grid gap-4 md:grid-cols-3">
+        {metrics.map((m) => (
+          <li key={m.key} className="flex flex-col rounded-xl border border-border bg-ground/60 p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">{m.label}</span>
+              <span className="font-heading text-lg font-bold">{m.score ?? "—"}</span>
+            </div>
+            {m.score !== null && (
+              <div
+                className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-border"
+                role="progressbar"
+                aria-label={m.label}
+                aria-valuenow={m.score}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div className={`h-full rounded-full ${barColor(m.score)}`} style={{ width: `${m.score}%` }} />
+              </div>
+            )}
+            {m.value && <p className="mt-3 font-semibold">{m.value}</p>}
+            {m.sub && <p className="text-xs text-ink-faint">{m.sub}</p>}
+            <p className="mt-2 text-sm text-ink-soft">{m.advice}</p>
+          </li>
+        ))}
+      </ul>
+
+      {d.unclearWords.length > 0 && (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="text-sm font-semibold">{t.unclearTitle}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {d.unclearWords.map((w) => (
+              <span key={w} className="rounded-full bg-gold-tint px-3 py-1 text-sm font-semibold ring-1 ring-gold-dark/40">
+                {w}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {d.perAnswer.length > 1 && (
+        <details className="mt-5 border-t border-border pt-4">
+          <summary className="cursor-pointer text-sm font-semibold">{t.perAnswerTitle}</summary>
+          <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+            {d.perAnswer.map((a) => (
+              <li key={a.sequence} className="flex flex-wrap justify-between gap-x-4 rounded-md px-2 py-1 odd:bg-ground/60">
+                <span className="font-semibold">{fill(t.question, { n: a.sequence })}</span>
+                <span className="text-ink-soft">
+                  <b className="text-ink">{a.wordsPerMinute}</b> {t.wpmShort} · <b className="text-ink">{a.fillerCount}</b> {t.fillersShort}{" "}
+                  · <b className="text-ink">{a.longPauseCount}</b> {t.longPausesShort}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
   );
 }
 
@@ -239,6 +351,13 @@ export function InterviewFeedback({
           })}
         </ul>
       </section>
+
+      {report.delivery && <DeliverySection d={report.delivery} t={t.delivery} />}
+      {!report.delivery && report.deliveryTooShort && (
+        <p className={`${cardClass} px-5 py-4 text-sm text-ink-soft`}>
+          🎤 <span className="font-semibold text-ink">{t.delivery.title}:</span> {t.delivery.tooShort}
+        </p>
+      )}
 
       {/* ---------- Strengths + quick recommendations ---------- */}
       <div className="grid gap-5 md:grid-cols-2">
