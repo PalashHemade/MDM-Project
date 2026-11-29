@@ -42,6 +42,8 @@ model CandidateProfile {
   targetLocation          TargetLocation    @default(OPEN)
   targetCompanyType       TargetCompanyType @default(OPEN)
   preferredCities         String[]          @default([])
+  /// Job fields (keys from src/lib/jobs/fields.ts) used to filter and rank job listings.
+  jobFields               String[]          @default([])
   workAuthorizationStatus String?
   careerGoals             String?
   hobbies                 String[]          @default([])
@@ -53,6 +55,7 @@ model CandidateProfile {
   coverLetters            CoverLetter[]
   experiences             Experience[]
   interviews              Interview[]
+  jobMatches              JobMatch[]
   practiceSessions        PracticeSession[]
   projects                ProjectEntry[]
   skills                  SkillEntry[]
@@ -169,10 +172,45 @@ model JobPosting {
   visaInfoExtracted  String?
   potentialTopics    String[]            @default([])
   createdAt          DateTime            @default(now())
+  /// Where the listing came from ("arbeitnow" | "bundesagentur") and its id there.
+  source             String?
+  externalId         String?
+  /// Link to the original posting — candidates always apply there.
+  url                String?
+  /// Job field key (src/lib/jobs/fields.ts); null = not in any supported field.
+  field              String?
+  remote             Boolean             @default(false)
+  visaSponsorship    Boolean             @default(false)
+  salaryMin          Int?
+  salaryMax          Int?
+  postedAt           DateTime?
+  /// Last daily fetch that still returned this listing (used for cleanup).
+  lastSeenAt         DateTime?
   interviews         Interview[]
+  matches            JobMatch[]
   company            Company?            @relation(fields: [companyId], references: [id])
 
+  @@unique([source, externalId])
   @@index([companyId])
+  @@index([field, postedAt])
+}
+
+/// A candidate's match with one job: instant keyword score, plus the AI rating once generated.
+model JobMatch {
+  id            String           @id @default(cuid())
+  profileId     String
+  jobPostingId  String
+  instantScore  Int
+  aiScore       Int?
+  aiReport      Json?
+  ratedAt       DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  profile       CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  jobPosting    JobPosting       @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, jobPostingId])
+  @@index([profileId, aiScore])
 }
 
 model InterviewQuestionBank {

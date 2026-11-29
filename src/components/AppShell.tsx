@@ -9,7 +9,7 @@ export async function AppShell({
   active,
   children,
 }: {
-  active: "dashboard" | "profile" | "interview" | "cv" | "history";
+  active: "dashboard" | "profile" | "interview" | "cv" | "history" | "jobs";
   children: React.ReactNode;
 }) {
   const { lang, t } = await getDictionary();

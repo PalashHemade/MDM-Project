@@ -28,6 +28,9 @@ export interface Dictionary {
     difficulty: EnumLabels<"BEGINNER" | "INTERMEDIATE" | "ADVANCED">;
     interviewType: EnumLabels<"GENERAL" | "GERMANY_FOCUSED" | "COMPANY_FOCUSED" | "JOB_FOCUSED">;
     language: EnumLabels<"DE" | "EN">;
+    jobField: EnumLabels<
+      "software_it" | "data_ai" | "mechanical" | "electrical" | "civil" | "business_finance" | "marketing_sales" | "healthcare" | "logistics"
+    >;
   };
   dashboard: {
     greetingTitle: (name: string) => string;
@@ -77,6 +80,9 @@ export interface Dictionary {
     continueMeta: string;
     continueCta: string;
     completedCount: string;
+    topJobsTitle: string;
+    topJobsEmpty: string;
+    topJobsAll: string;
   };
   history: {
     title: string;
@@ -116,6 +122,65 @@ export interface Dictionary {
     saving: string;
     saved: string;
     saveError: string;
+    sectionJobs: string;
+    jobFieldsLabel: string;
+    jobFieldsHint: string;
+    jobFieldsSuggested: string;
+    preferredCities: string;
+    preferredCitiesHint: string;
+  };
+  jobs: {
+    title: string;
+    subtitle: string;
+    updatedDaily: string;
+    lastUpdate: string;
+    chooseFieldTitle: string;
+    chooseFieldText: string;
+    chooseFieldCta: string;
+    filterField: string;
+    filterAllFields: string;
+    filterCity: string;
+    filterCityPlaceholder: string;
+    filterRemote: string;
+    filterVisa: string;
+    filterGermanFit: string;
+    filterApply: string;
+    resultCount: string;
+    empty: string;
+    emptyFiltered: string;
+    match: string;
+    remote: string;
+    visa: string;
+    germanNone: string;
+    germanPreferred: string;
+    germanLevel: string;
+    via: string;
+    showMore: string;
+    back: string;
+    toPosting: string;
+    practiceSoon: string;
+    soon: string;
+    breakdownTitle: string;
+    partSkills: string;
+    partLanguage: string;
+    partLocation: string;
+    partExperience: string;
+    matchedSkills: string;
+    missingSkills: string;
+    noSkillsFound: string;
+    descriptionTitle: string;
+    salary: string;
+    posted: string;
+    sourceNote: string;
+    aiBadge: string;
+    aiRatingTitle: string;
+    aiRating: string;
+    aiUnavailable: string;
+    aiLimit: string;
+    aiRetry: string;
+    aiPending: string;
+    quickCheckTitle: string;
+    partLocationVisa: string;
   };
   interviewSetup: {
     title: string;
@@ -328,6 +393,17 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         JOB_FOCUSED: "Job-Fokus",
       },
       language: { DE: "Deutsch", EN: "Englisch" },
+      jobField: {
+        software_it: "Software & IT",
+        data_ai: "Data & KI",
+        mechanical: "Maschinenbau",
+        electrical: "Elektrotechnik",
+        civil: "Bauingenieurwesen",
+        business_finance: "Wirtschaft & Finanzen",
+        marketing_sales: "Marketing & Vertrieb",
+        healthcare: "Pflege & Gesundheit",
+        logistics: "Logistik & Einkauf",
+      },
     },
     dashboard: {
       greetingTitle: (name: string) => `Hallo, ${name}!`,
@@ -377,6 +453,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       continueMeta: "{n} Fragen beantwortet",
       continueCta: "Weitermachen",
       completedCount: "{n} Interviews abgeschlossen",
+      topJobsTitle: "Deine Top-Jobs",
+      topJobsEmpty: "Wähle ein Berufsfeld, um passende Jobs zu sehen.",
+      topJobsAll: "Alle Jobs ansehen",
     },
     history: {
       title: "Verlauf",
@@ -416,6 +495,65 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       saving: "Wird gespeichert …",
       saved: "Gespeichert.",
       saveError: "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+      sectionJobs: "Berufsfeld & Wunschorte",
+      jobFieldsLabel: "Berufsfeld",
+      jobFieldsHint: "Wähle bis zu 2 Bereiche. Du siehst nur Jobs aus diesen Bereichen.",
+      jobFieldsSuggested: "Vorschlag aus deinem Lebenslauf",
+      preferredCities: "Wunschorte (Komma-getrennt)",
+      preferredCitiesHint: "Zum Beispiel: Berlin, München. Jobs dort bekommen mehr Punkte.",
+    },
+    jobs: {
+      title: "Jobs finden",
+      subtitle: "Passende Stellen in Deutschland — sortiert nach deiner Übereinstimmung.",
+      updatedDaily: "Täglich aktualisiert",
+      lastUpdate: "zuletzt",
+      chooseFieldTitle: "Wähle zuerst dein Berufsfeld",
+      chooseFieldText: "Damit wir dir nur passende Jobs zeigen, wähle in deinem Profil bis zu 2 Berufsfelder.",
+      chooseFieldCta: "Berufsfeld wählen",
+      filterField: "Bereich",
+      filterAllFields: "Alle meine Bereiche",
+      filterCity: "Ort",
+      filterCityPlaceholder: "z. B. Berlin",
+      filterRemote: "Remote möglich",
+      filterVisa: "Visum-Unterstützung",
+      filterGermanFit: "Passend zu meinem Deutsch",
+      filterApply: "Filtern",
+      resultCount: "{n} passende Stellen",
+      empty: "Noch keine Jobs in deinen Bereichen. Die Liste wird jeden Tag neu geladen.",
+      emptyFiltered: "Keine Treffer mit diesen Filtern.",
+      match: "Übereinstimmung",
+      remote: "Remote",
+      visa: "Visum",
+      germanNone: "Kein Deutsch nötig",
+      germanPreferred: "Deutsch von Vorteil",
+      germanLevel: "Deutsch {level}",
+      via: "über",
+      showMore: "Mehr anzeigen",
+      back: "Zurück zu den Jobs",
+      toPosting: "Zur Stelle",
+      practiceSoon: "Für diesen Job üben",
+      soon: "Bald",
+      breakdownTitle: "Deine Übereinstimmung",
+      partSkills: "Skills",
+      partLanguage: "Deutsch",
+      partLocation: "Ort",
+      partExperience: "Erfahrung",
+      matchedSkills: "Deine passenden Skills",
+      missingSkills: "In der Anzeige, aber nicht in deinem Profil",
+      noSkillsFound: "Keine bekannten Skills gefunden.",
+      descriptionTitle: "Stellenbeschreibung",
+      salary: "Gehalt",
+      posted: "Veröffentlicht",
+      sourceNote: "Diese Stelle stammt von {source}. Du bewirbst dich direkt dort.",
+      aiBadge: "KI",
+      aiRatingTitle: "KI-Bewertung",
+      aiRating: "Die KI bewertet diese Stelle für dich …",
+      aiUnavailable: "Die KI-Bewertung ist gerade nicht verfügbar.",
+      aiLimit: "Tageslimit für KI-Bewertungen erreicht. Morgen geht es weiter.",
+      aiRetry: "Erneut versuchen",
+      aiPending: "Die KI bewertet gerade deine Top-Jobs. In wenigen Sekunden aktualisiert sich die Liste.",
+      quickCheckTitle: "Schnell-Check (Stichwörter)",
+      partLocationVisa: "Ort & Visum",
     },
     interviewSetup: {
       title: "Interview einrichten",
@@ -631,6 +769,17 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         JOB_FOCUSED: "Job-focused",
       },
       language: { DE: "German", EN: "English" },
+      jobField: {
+        software_it: "Software & IT",
+        data_ai: "Data & AI",
+        mechanical: "Mechanical engineering",
+        electrical: "Electrical engineering",
+        civil: "Civil engineering",
+        business_finance: "Business & finance",
+        marketing_sales: "Marketing & sales",
+        healthcare: "Nursing & healthcare",
+        logistics: "Logistics & purchasing",
+      },
     },
     dashboard: {
       greetingTitle: (name: string) => `Hello, ${name}!`,
@@ -680,6 +829,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       continueMeta: "{n} questions answered",
       continueCta: "Continue",
       completedCount: "{n} interviews completed",
+      topJobsTitle: "Your top jobs",
+      topJobsEmpty: "Choose a job field to see matching jobs.",
+      topJobsAll: "See all jobs",
     },
     history: {
       title: "History",
@@ -719,6 +871,65 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       saving: "Saving …",
       saved: "Saved.",
       saveError: "Could not save. Please try again.",
+      sectionJobs: "Job field & preferred cities",
+      jobFieldsLabel: "Job field",
+      jobFieldsHint: "Choose up to 2. You will only see jobs from these fields.",
+      jobFieldsSuggested: "Suggested from your CV",
+      preferredCities: "Preferred cities (comma-separated)",
+      preferredCitiesHint: "For example: Berlin, Munich. Jobs there score higher.",
+    },
+    jobs: {
+      title: "Find jobs",
+      subtitle: "Matching jobs in Germany — sorted by how well they fit you.",
+      updatedDaily: "Updated daily",
+      lastUpdate: "last",
+      chooseFieldTitle: "Choose your job field first",
+      chooseFieldText: "So we only show relevant jobs, pick up to 2 job fields in your profile.",
+      chooseFieldCta: "Choose job field",
+      filterField: "Field",
+      filterAllFields: "All my fields",
+      filterCity: "City",
+      filterCityPlaceholder: "e.g. Berlin",
+      filterRemote: "Remote possible",
+      filterVisa: "Visa support",
+      filterGermanFit: "Fits my German",
+      filterApply: "Filter",
+      resultCount: "{n} matching jobs",
+      empty: "No jobs in your fields yet. The list is refreshed every day.",
+      emptyFiltered: "No results with these filters.",
+      match: "Match",
+      remote: "Remote",
+      visa: "Visa",
+      germanNone: "No German needed",
+      germanPreferred: "German a plus",
+      germanLevel: "German {level}",
+      via: "via",
+      showMore: "Show more",
+      back: "Back to jobs",
+      toPosting: "View posting",
+      practiceSoon: "Practise for this job",
+      soon: "Soon",
+      breakdownTitle: "Your match",
+      partSkills: "Skills",
+      partLanguage: "German",
+      partLocation: "Location",
+      partExperience: "Experience",
+      matchedSkills: "Your matching skills",
+      missingSkills: "In the posting, not in your profile",
+      noSkillsFound: "No known skills found.",
+      descriptionTitle: "Job description",
+      salary: "Salary",
+      posted: "Posted",
+      sourceNote: "This job comes from {source}. You apply directly there.",
+      aiBadge: "AI",
+      aiRatingTitle: "AI rating",
+      aiRating: "The AI is rating this job for you …",
+      aiUnavailable: "The AI rating is not available right now.",
+      aiLimit: "Daily limit for AI ratings reached. More tomorrow.",
+      aiRetry: "Try again",
+      aiPending: "The AI is rating your top jobs. The list refreshes in a few seconds.",
+      quickCheckTitle: "Quick check (keywords)",
+      partLocationVisa: "Location & visa",
     },
     interviewSetup: {
       title: "Set up interview",

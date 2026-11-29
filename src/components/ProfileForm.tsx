@@ -37,14 +37,20 @@ function Section({ index, title, children }: { index: number; title: string; chi
   );
 }
 
+type JobFieldKey = keyof Dictionary["enums"]["jobField"];
+
 export function ProfileForm({
   profile,
   t,
   enums,
+  jobFieldKeys,
+  suggestedFields,
 }: {
   profile: CandidateProfile;
   t: Dictionary["profile"];
   enums: Dictionary["enums"];
+  jobFieldKeys: JobFieldKey[];
+  suggestedFields: JobFieldKey[];
 }) {
   const router = useRouter();
   const [fields, setFields] = useState<ProfileFields>({
@@ -59,6 +65,16 @@ export function ProfileForm({
     careerGoals: profile.careerGoals,
   });
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  // Empty profile → pre-select the CV-based suggestion (saved only when the user clicks Save).
+  const [jobFields, setJobFields] = useState<JobFieldKey[]>(
+    profile.jobFields.length ? (profile.jobFields.filter((f) => jobFieldKeys.includes(f as JobFieldKey)) as JobFieldKey[]) : suggestedFields,
+  );
+  const [citiesText, setCitiesText] = useState(profile.preferredCities.join(", "));
+
+  function toggleJobField(key: JobFieldKey) {
+    setJobFields((cur) => (cur.includes(key) ? cur.filter((k) => k !== key) : cur.length < 2 ? [...cur, key] : cur));
+    if (status === "saved") setStatus("idle");
+  }
 
   function update<K extends keyof ProfileFields>(key: K, value: ProfileFields[K]) {
     setFields((f) => ({ ...f, [key]: value }));
@@ -72,7 +88,14 @@ export function ProfileForm({
       const res = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
+        body: JSON.stringify({
+          ...fields,
+          jobFields,
+          preferredCities: citiesText
+            .split(",")
+            .map((c) => c.trim())
+            .filter(Boolean),
+        }),
       });
       if (res.status === 401) {
         router.push("/login");
@@ -218,6 +241,47 @@ export function ProfileForm({
               onChange={(e) => update("careerGoals", e.target.value)}
             />
           </div>
+        </div>
+      </Section>
+
+      <Section index={3} title={t.sectionJobs}>
+        <fieldset id="jobs">
+          <legend className={labelClass}>{t.jobFieldsLabel}</legend>
+          <p className="-mt-1 mb-3 text-xs text-ink-faint">
+            {t.jobFieldsHint}
+            {!profile.jobFields.length && suggestedFields.length > 0 && <> · {t.jobFieldsSuggested}</>}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {jobFieldKeys.map((key) => {
+              const selected = jobFields.includes(key);
+              const disabled = !selected && jobFields.length >= 2;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={disabled}
+                  onClick={() => toggleJobField(key)}
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:cursor-not-allowed disabled:opacity-40 ${
+                    selected ? "border-black bg-black text-white" : "border-border bg-card text-ink hover:border-ink/40"
+                  }`}
+                >
+                  {selected && <IconCheck size={13} strokeWidth={3} className="text-gold" />}
+                  {enums.jobField[key]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <div className="mt-5">
+          <label htmlFor="p-cities" className={labelClass}>
+            {t.preferredCities}
+          </label>
+          <input id="p-cities" className={inputClass} value={citiesText} onChange={(e) => {
+            setCitiesText(e.target.value);
+            if (status === "saved") setStatus("idle");
+          }} />
+          <p className="mt-1.5 text-xs text-ink-faint">{t.preferredCitiesHint}</p>
         </div>
       </Section>
 
