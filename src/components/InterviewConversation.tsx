@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { InterviewTurn, InterviewStatus } from "@/generated/prisma/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
-import { buttonClass, cardClass } from "@/components/ui/styles";
+import { buttonClass, cardBoldClass } from "@/components/ui/styles";
 import { IconArrowRight, IconCheck, IconSparkle } from "@/components/ui/Icons";
 
 // Mirrors MAX_ANSWER_LENGTH in src/lib/interview/engine.ts (not imported: that module is server-only).
@@ -167,7 +167,7 @@ export function InterviewConversation({
 
       {/* Composer */}
       {awaitingAnswer && (
-        <form onSubmit={handleSubmit} className={`${cardClass} sticky bottom-4 flex flex-col gap-3 p-4 shadow-lg`}>
+        <form onSubmit={handleSubmit} className={`${cardBoldClass} sticky bottom-4 flex flex-col gap-3 p-4`}>
           <label htmlFor="answer" className="sr-only">
             {t.answerPlaceholder}
           </label>
@@ -208,7 +208,10 @@ export function InterviewConversation({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold text-black">
             <IconCheck size={24} strokeWidth={3} />
           </span>
-          <h2 className="mt-4 text-2xl font-bold">{t.completeTitle}</h2>
+          <h2 className="display-heavy mt-5 text-3xl">
+            {t.completeTitle}
+            <span className="text-gold">.</span>
+          </h2>
           <p className="mt-1.5 text-white/70">{t.completeSub}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/interview/setup" className={buttonClass("primary")}>

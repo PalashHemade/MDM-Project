@@ -6,7 +6,7 @@ import type { CandidateProfile } from "@/generated/prisma/client";
 import { CEFRLevel, TargetLocation, TargetCompanyType } from "@/generated/prisma/enums";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
-import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
+import { cardBoldClass, inputClass, labelClass } from "@/components/ui/styles";
 import { IconCheck } from "@/components/ui/Icons";
 
 type ProfileFields = Pick<
@@ -25,12 +25,12 @@ type ProfileFields = Pick<
 function Section({ index, title, children }: { index: number; title: string; children: React.ReactNode }) {
   const colors = ["bg-black text-white", "bg-red text-white", "bg-gold text-black"];
   return (
-    <section className={`${cardClass} p-6`}>
+    <section className={`${cardBoldClass} p-6`}>
       <div className="mb-5 flex items-center gap-3">
-        <span className={`flex h-7 w-7 items-center justify-center rounded-lg font-heading text-sm font-bold ${colors[index % 3]}`}>
+        <span className={`flex h-8 w-8 items-center justify-center rounded-full font-heading text-sm font-bold ${colors[index % 3]}`}>
           {index + 1}
         </span>
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="display-heavy text-lg">{title}</h2>
       </div>
       {children}
     </section>
@@ -221,7 +221,7 @@ export function ProfileForm({
         </div>
       </Section>
 
-      <div className="sticky bottom-4 z-10 flex items-center gap-4 rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
+      <div className="sticky bottom-4 z-10 flex items-center gap-4 rounded-xl border-2 border-black bg-card/95 p-4 shadow-[6px_6px_0_0_var(--black)] backdrop-blur">
         <Button type="submit" disabled={status === "saving"}>
           {status === "saving" ? t.saving : t.save}
         </Button>

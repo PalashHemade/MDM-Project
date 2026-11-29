@@ -13,7 +13,7 @@ export default async function InterviewSetupPage() {
   return (
     <AppShell active="interview">
       <div className="fade-up">
-        <PageHeader eyebrow={t.nav.interview} title={t.interviewSetup.title} subtitle={t.interviewSetup.subtitle} />
+        <PageHeader eyebrow={`04 — ${t.nav.sectionMain}`} title={t.interviewSetup.title} subtitle={t.interviewSetup.subtitle} />
         <InterviewSetupForm t={t.interviewSetup} />
       </div>
     </AppShell>

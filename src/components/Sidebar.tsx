@@ -43,7 +43,7 @@ export function Sidebar({ nav, active, logoutLabel }: { nav: Dictionary["nav"]; 
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3" aria-label={nav.sectionMain}>
         <span className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">{nav.sectionMain}</span>
-        {NAV_ITEMS.map(({ key, href, Icon }) => {
+        {NAV_ITEMS.map(({ key, href, Icon }, index) => {
           const isActive = active === key;
           return (
             <Link
@@ -56,7 +56,10 @@ export function Sidebar({ nav, active, logoutLabel }: { nav: Dictionary["nav"]; 
             >
               {isActive && <span className="absolute inset-y-1.5 -left-3 w-1 rounded-r bg-gold" aria-hidden="true" />}
               <Icon size={18} />
-              {nav[key]}
+              <span className="flex-1">{nav[key]}</span>
+              <span className={`font-mono text-[10px] font-semibold ${isActive ? "text-gold" : "text-white/30"}`}>
+                {String(index + 1).padStart(2, "0")}
+              </span>
             </Link>
           );
         })}

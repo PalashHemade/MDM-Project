@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
-import { cardClass } from "@/components/ui/styles";
+import { cardBoldClass, cardClass } from "@/components/ui/styles";
 import { IconArrowRight, IconCheck, IconGlobe, IconChat, IconBuilding, IconBriefcase, IconLock } from "@/components/ui/Icons";
 
 type Difficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -97,7 +97,7 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className={`${cardClass} flex flex-col gap-8 p-6 sm:p-7`}>
+      <div className={`${cardBoldClass} flex flex-col gap-8 p-6 sm:p-7`}>
         <Field label={t.languageLabel} hint={t.languageHint}>
           <div className="grid grid-cols-2 gap-3 sm:max-w-md">
             {languages.map((l) => (
@@ -203,7 +203,7 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
               {error}
             </p>
           )}
-          <Button type="button" onClick={handleStart} disabled={loading} className="mt-6 w-full py-3">
+          <Button type="button" variant="goldGlow" onClick={handleStart} disabled={loading} className="mt-6 w-full py-3">
             {loading ? t.starting : t.startButton}
             {!loading && <IconArrowRight size={18} />}
           </Button>

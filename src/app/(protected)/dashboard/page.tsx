@@ -5,7 +5,8 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import { computeProfileCompleteness } from "@/lib/profileCompleteness";
 import { AppShell } from "@/components/AppShell";
-import { buttonClass, cardClass } from "@/components/ui/styles";
+import { buttonClass, cardBoldClass, cardClass } from "@/components/ui/styles";
+import { BauhausShapes } from "@/components/Decor";
 import {
   IconArrowRight,
   IconChart,
@@ -55,11 +56,11 @@ export default async function DashboardPage() {
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">{d.heroBadge}</span>
-              <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{d.greetingTitle(firstName)}</h1>
-              <p className="mt-2 max-w-lg text-white/70">{d.greetingSub}</p>
+              <h1 className="display-heavy mt-3 text-[clamp(2rem,4vw,3.2rem)]">{d.greetingTitle(firstName)}</h1>
+              <p className="mt-3 max-w-lg text-white/70">{d.greetingSub}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/interview/setup" className={buttonClass("primary", "py-3")}>
+              <Link href="/interview/setup" className={buttonClass("goldGlow", "py-3")}>
                 <IconChat size={18} />
                 {d.startInterview}
               </Link>
@@ -122,7 +123,7 @@ export default async function DashboardPage() {
 
         <section className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
           {/* Next steps */}
-          <div className={`${cardClass} p-6`}>
+          <div className={`${cardBoldClass} flex flex-col p-6`}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">{d.nextStepsTitle}</h2>
               <span className="rounded-full bg-gold-tint px-2.5 py-0.5 text-xs font-bold text-ink">
@@ -143,18 +144,21 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ul>
-            {allDone ? (
-              <p className="mt-5 text-sm font-medium text-ink-soft">{d.allDone}</p>
-            ) : (
-              <Link href="/profile" className={buttonClass("dark", "mt-5 px-4 py-2 text-[13px]")}>
-                {d.completeProfileTitle}
-                <IconArrowRight size={16} />
-              </Link>
-            )}
+            <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+              {allDone ? (
+                <p className="text-sm font-medium text-ink-soft">{d.allDone}</p>
+              ) : (
+                <Link href="/profile" className={buttonClass("dark", "px-4 py-2 text-[13px]")}>
+                  {d.completeProfileTitle}
+                  <IconArrowRight size={16} />
+                </Link>
+              )}
+              <BauhausShapes className="h-16 w-auto shrink-0" />
+            </div>
           </div>
 
           {/* Quick access */}
-          <div className={`${cardClass} p-6`}>
+          <div className={`${cardBoldClass} p-6`}>
             <h2 className="text-lg font-semibold">{d.quickTitle}</h2>
             <div className="mt-4 flex flex-col gap-3">
               {quick.map(({ href, Icon, title, sub, accent }) => (

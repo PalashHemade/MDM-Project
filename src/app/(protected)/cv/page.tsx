@@ -24,7 +24,7 @@ export default async function CvPage() {
   return (
     <AppShell active="cv">
       <div className="fade-up">
-        <PageHeader eyebrow={t.nav.cv} title={t.cv.title} subtitle={t.cv.subtitle} />
+        <PageHeader eyebrow={`03 — ${t.nav.sectionMain}`} title={t.cv.title} subtitle={t.cv.subtitle} />
         <CvUploadReview
           t={t.cv}
           existing={{

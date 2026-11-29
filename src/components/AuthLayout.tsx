@@ -1,6 +1,7 @@
 import { Brand } from "@/components/Brand";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { IconCheck } from "@/components/ui/Icons";
+import { BauhausShapes } from "@/components/Decor";
 import type { Dictionary, UiLanguage } from "@/lib/i18n/dictionaries";
 
 export function AuthLayout({
@@ -28,7 +29,11 @@ export function AuthLayout({
         <div className="relative flex flex-1 flex-col justify-between p-12">
           <Brand tone="dark" size="lg" />
           <div className="max-w-md">
-            <h2 className="text-4xl font-bold leading-tight">{t.panelTitle}</h2>
+            <BauhausShapes onDark className="mb-10 h-32 w-auto" />
+            <h2 className="display-heavy text-[2.15rem] leading-[0.98]">
+              {t.panelTitle.replace(/\.$/, "")}
+              <span className="text-gold">.</span>
+            </h2>
             <p className="mt-4 text-white/70">{t.panelSub}</p>
             <ul className="mt-8 flex flex-col gap-3">
               {points.map((p) => (
@@ -60,8 +65,12 @@ export function AuthLayout({
         </div>
         <div className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
           <div className="fade-up w-full max-w-sm">
-            <h1 className="text-3xl font-bold">{title}</h1>
-            <p className="mt-2 text-sm text-ink-soft">{subtitle}</p>
+            <h1 className="display-heavy text-4xl">
+              {title}
+              <span className="text-red">.</span>
+            </h1>
+            <div className="mt-4 h-1.5 w-20 bg-black" aria-hidden="true" />
+            <p className="mt-4 text-sm text-ink-soft">{subtitle}</p>
             <div className="mt-8">{children}</div>
           </div>
         </div>

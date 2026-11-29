@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Experience, ProjectEntry, SkillEntry } from "@/generated/prisma/client";
 import { Button } from "@/components/ui/Button";
-import { cardClass, inputClass, labelClass } from "@/components/ui/styles";
+import { cardBoldClass, cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import { IconArrowRight, IconCheck, IconFile, IconPlus, IconSparkle, IconUpload, IconX } from "@/components/ui/Icons";
 
 interface EditableExperience {
@@ -273,7 +273,7 @@ export function CvUploadReview({ t, existing }: { t: Dictionary["cv"]; existing:
     return (
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div className="flex flex-col gap-5">
-          <div className={`${cardClass} relative overflow-hidden p-6`}>
+          <div className={`${cardBoldClass} relative overflow-hidden p-6`}>
             <div className="flag-stripe absolute inset-x-0 top-0 h-1" aria-hidden="true" />
             <h2 className="text-base font-semibold">{t.uploadLabel}</h2>
             <label
@@ -384,7 +384,7 @@ export function CvUploadReview({ t, existing }: { t: Dictionary["cv"]; existing:
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="flex flex-col gap-5">
-        <div className={`${cardClass} relative overflow-hidden p-6`}>
+        <div className={`${cardBoldClass} relative overflow-hidden p-6`}>
           <div className="flag-stripe absolute inset-x-0 top-0 h-1" aria-hidden="true" />
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>

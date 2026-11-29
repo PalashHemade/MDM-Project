@@ -7,12 +7,12 @@
  * contrast). Black carries the chrome: sidebar, hero bands, headings.
  */
 :root {
-  --ground: #f6f4ef;
+  --ground: #f4efe6; /* warm Bauhaus paper */
   --ink: #111111;
   --ink-soft: #4a4744;
   --ink-faint: #7a7672;
   --card: #ffffff;
-  --border-c: #e4e0d8;
+  --border-c: #e2dbcf;
 
   --black: #0b0b0b;
   --black-soft: #1c1c1c;
@@ -51,6 +51,7 @@
 
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
+  --font-display: var(--font-display);
 }
 
 body {
@@ -106,6 +107,46 @@ h4 {
     var(--red) 33.333% 66.666%,
     var(--gold) 66.666% 100%
   );
+}
+
+/* Heavy expanded display type (Werkbund-style headlines). */
+.display-heavy {
+  font-family: var(--font-display), var(--font-heading), sans-serif;
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* Hard offset shadow for primary cards (Bauhaus/brutalist). */
+.card-hard {
+  border: 2px solid var(--black);
+  box-shadow: 6px 6px 0 0 var(--black);
+}
+
+/* Warm metallic gold for the main call to action (Goldtec-style). */
+.bg-gold-gradient {
+  background-image: linear-gradient(135deg, #ffe066 0%, var(--gold) 45%, #f0a800 100%);
+}
+.bg-gold-gradient:hover {
+  background-image: linear-gradient(135deg, #ffe680 0%, #ffd633 45%, #f5b400 100%);
+}
+
+/* Frosted glass panels on dark backgrounds. */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Denser glass for cards that sit over busy artwork. */
+.glass-strong {
+  background: linear-gradient(160deg, rgba(38, 38, 38, 0.92), rgba(16, 16, 16, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 /* Subtle grid texture for dark hero bands. */

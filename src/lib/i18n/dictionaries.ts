@@ -151,6 +151,13 @@ export interface Dictionary {
     panelPoint3: string;
   };
   landing: {
+    welcome: string;
+    navFeatures: string;
+    navSteps: string;
+    cardTitle: string;
+    trust1: string;
+    trust2: string;
+    trust3: string;
     badge: string;
     tagline: string;
     subtitle: string;
@@ -380,6 +387,13 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       panelPoint3: "Sprache und Kultur im Arbeitsalltag",
     },
     landing: {
+      welcome: "Willkommen",
+      navFeatures: "Funktionen",
+      navSteps: "So geht's",
+      cardTitle: "Dein Partner für das Interview in Deutschland",
+      trust1: "100 echte HR-Fragen",
+      trust2: "Deutsch & Englisch",
+      trust3: "Kostenlos starten",
       badge: "KI-Interviewtraining für Deutschland",
       tagline: "Lerne die Sprache. Verstehe die Kultur. Bereite dich auf das Interview vor.",
       subtitle: "Ein KI-gestützter HR-Interview-Simulator für internationale Kandidaten, die in Deutschland arbeiten möchten.",
@@ -607,6 +621,13 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       panelPoint3: "Language and workplace culture",
     },
     landing: {
+      welcome: "Willkommen",
+      navFeatures: "Features",
+      navSteps: "How it works",
+      cardTitle: "Your partner for the interview in Germany",
+      trust1: "100 real HR questions",
+      trust2: "German & English",
+      trust3: "Free to start",
       badge: "AI interview training for Germany",
       tagline: "Learn the language. Understand the culture. Prepare for the interview.",
       subtitle: "An AI-powered HR interview simulator for international candidates applying for jobs in Germany.",

@@ -66,8 +66,12 @@ export function PageHeader({ eyebrow, title, subtitle }: { eyebrow?: string; tit
           {eyebrow}
         </span>
       )}
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-ink-soft">{subtitle}</p>}
+      <h1 className="display-heavy text-[clamp(2rem,4.2vw,3.25rem)] text-ink">
+        {title}
+        <span className="text-red">.</span>
+      </h1>
+      <div className="mt-4 h-1.5 w-28 bg-black" aria-hidden="true" />
+      {subtitle && <p className="mt-4 max-w-2xl text-sm text-ink-soft">{subtitle}</p>}
     </div>
   );
 }

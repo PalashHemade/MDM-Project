@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   return (
     <AppShell active="profile">
       <div className="fade-up">
-        <PageHeader eyebrow={t.nav.profile} title={t.profile.title} subtitle={t.profile.subtitle} />
+        <PageHeader eyebrow={`02 — ${t.nav.sectionMain}`} title={t.profile.title} subtitle={t.profile.subtitle} />
         <ProfileForm profile={profile} t={t.profile} enums={t.enums} />
       </div>
     </AppShell>
