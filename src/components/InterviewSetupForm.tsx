@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
 import { cardBoldClass, cardClass } from "@/components/ui/styles";
@@ -143,6 +144,25 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
         <Field label={t.typeLabel} hint={t.typeHint}>
           <div className="grid gap-3 sm:grid-cols-2">
             {types.map(({ value, label, sub, Icon, available }) => {
+              // Job-focused interviews start from a job posting (CV + job description).
+              if (value === "JOB_FOCUSED") {
+                return (
+                  <Link
+                    key={value}
+                    href="/jobs"
+                    className="flex items-center gap-3 rounded-xl border-2 border-dashed border-black/40 bg-gold-tint/50 px-4 py-3 text-sm transition-colors hover:border-black hover:bg-gold-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-black text-gold">
+                      <Icon size={18} />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block font-semibold text-ink">{label}</span>
+                      <span className="block text-xs text-ink-soft">{sub}</span>
+                      <span className="mt-0.5 block text-xs font-semibold text-red">{t.jobFocusedCta} →</span>
+                    </span>
+                  </Link>
+                );
+              }
               if (!available) {
                 return (
                   <div

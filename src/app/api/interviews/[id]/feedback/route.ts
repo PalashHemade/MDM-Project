@@ -16,7 +16,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const interview = await prisma.interview.findFirst({
     where: { id, profile: { userId } },
-    include: { profile: true, feedback: true, turns: { orderBy: { sequence: "asc" } } },
+    include: {
+      profile: true,
+      feedback: true,
+      turns: { orderBy: { sequence: "asc" } },
+      jobPosting: { select: { title: true, companyNameRaw: true, requiredSkills: true } },
+    },
   });
   if (!interview) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -27,7 +32,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Interview is not complete yet" }, { status: 409 });
   }
 
-  const result = await generateFeedback(interview, interview.profile, interview.turns, await getUiLanguage());
+  const result = await generateFeedback(interview, interview.profile, interview.turns, await getUiLanguage(), interview.jobPosting);
 
   if (result.status === "TOO_SHORT") return NextResponse.json({ status: "TOO_SHORT" });
   if (result.status === "UNAVAILABLE") {

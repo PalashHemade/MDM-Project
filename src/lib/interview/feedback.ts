@@ -187,18 +187,32 @@ Respond with ONLY a JSON object, no markdown, exactly this shape:
 }`;
 }
 
+export interface FeedbackJob {
+  title: string;
+  companyNameRaw: string | null;
+  requiredSkills: string[];
+}
+
 function buildPrompt(
   interview: Interview,
   profile: CandidateProfile,
   answered: InterviewTurn[],
   repeated: { word: string; count: number }[],
+  job?: FeedbackJob | null,
 ) {
   const transcript = answered
     .map((t, i) => `Q${i + 1}: ${t.questionText}\nA${i + 1}: ${t.transcript}`)
     .join("\n\n");
   const repetition = repeated.length ? repeated.map((r) => `"${r.word}" ×${r.count}`).join(", ") : "(no content word repeated 3+ times)";
 
-  return `Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
+  const jobLine = job
+    ? `
+Target job practised for: "${job.title}"${job.companyNameRaw ? ` at ${job.companyNameRaw}` : ""}. Key skills in the posting: ${job.requiredSkills.join(", ") || "(none detected)"}.
+For "intent" and "structure", also judge how well the answers connect the candidate's background to THIS job; mention the job in "summary" and "recommendations" where useful.
+`
+    : "";
+
+  return `${jobLine}Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
 Interview difficulty chosen: ${interview.difficulty}
 
 Repeated content words across all answers (exact counts): ${repetition}
@@ -254,6 +268,7 @@ export async function generateFeedback(
   profile: CandidateProfile,
   turns: InterviewTurn[],
   uiLang: UiLanguage,
+  job?: FeedbackJob | null,
 ): Promise<GenerateFeedbackResult> {
   const answered = turns.filter((t) => t.answeredAt && t.transcript?.trim());
   if (answered.length < MIN_ANSWERS_FOR_FEEDBACK) return { status: "TOO_SHORT" };
@@ -263,7 +278,7 @@ export async function generateFeedback(
 
   const result = await generateJson(
     systemInstruction(interview.language, uiLang),
-    buildPrompt(interview, profile, answered, repeatedWords),
+    buildPrompt(interview, profile, answered, repeatedWords, job),
     modelSchema,
   );
   if (!result) return { status: "UNAVAILABLE" };

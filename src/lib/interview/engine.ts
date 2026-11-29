@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { callOrchestrator } from "./orchestrator";
+import { callOrchestrator, type JobContext } from "./orchestrator";
 import type { Difficulty, Interview, InterviewTurn, Prisma, QuestionCategory } from "@/generated/prisma/client";
 
 // Minimum category breadth a session should hit before it's allowed to end
@@ -15,17 +15,18 @@ const GERMANY_FOCUS_CATEGORIES: QuestionCategory[] = [
 ];
 
 // "Why do you want to work for *our company*?" only makes sense once an
-// interview is tied to a real company (Phase 7). Until then, skip them.
+// interview is tied to a real company or job posting. Otherwise, skip them.
 const NEEDS_COMPANY_CATEGORIES: QuestionCategory[] = ["WHY_COMPANY"];
 
-// COMPANY_FOCUSED / JOB_FOCUSED exist in the schema but need a company or job
-// posting to focus on, which can't be selected yet (Phases 6–7). Until then
-// they'd silently behave like GENERAL, so they're not offered or accepted.
+// Types selectable on the generic setup screen. JOB_FOCUSED is started from a
+// job posting (it needs one); COMPANY_FOCUSED waits for company profiles (Phase 7).
 export const AVAILABLE_INTERVIEW_TYPES = ["GENERAL", "GERMANY_FOCUSED"] as const;
 
 export const MAX_ANSWER_LENGTH = 5000;
 
 const TARGET_TURNS = 8;
+// Job-focused interviews get room for more role-specific questions.
+const TARGET_TURNS_JOB = 10;
 const HARD_CAP_TURNS = 14;
 // Follow-up budget per topic chain — without this the claim-chasing logic can
 // spiral into interrogating one topic indefinitely (see PLANNING.md section 5).
@@ -54,7 +55,7 @@ async function pickNextBankQuestion(interview: Interview, answeredTurns: Intervi
 
   const base: Prisma.InterviewQuestionBankWhereInput = {
     ...(usedCodes.length ? { code: { notIn: usedCodes } } : {}),
-    ...(interview.companyId ? {} : { category: { notIn: NEEDS_COMPANY_CATEGORIES } }),
+    ...(interview.companyId || interview.jobPostingId ? {} : { category: { notIn: NEEDS_COMPANY_CATEGORIES } }),
   };
   const withCategories = (cats: QuestionCategory[]) => ({ AND: [base, { category: { in: cats } }] });
   const { difficulty } = interview;
@@ -92,14 +93,25 @@ const FALLBACK_OPENER = {
   EN: "Tell us something about yourself.",
 } as const;
 
+/** Personal opener for a job-focused interview — built from the posting, no AI call. */
+function jobOpener(language: Interview["language"], job: { title: string; companyNameRaw: string | null }) {
+  const title = job.title.replace(/\s*\((m|w|d|f|x|div)[/|,][^)]*\)/gi, "").trim();
+  if (language === "EN") {
+    return `Thank you for taking the time today. You've applied for the position "${title}"${job.companyNameRaw ? ` at ${job.companyNameRaw}` : ""}. Please tell us a little about yourself and why this position interests you.`;
+  }
+  return `Vielen Dank, dass Sie sich heute Zeit nehmen. Sie haben sich auf die Stelle „${title}“${job.companyNameRaw ? ` bei ${job.companyNameRaw}` : ""} beworben. Erzählen Sie uns bitte kurz etwas über sich und warum Sie sich für diese Stelle interessieren.`;
+}
+
 export async function startInterview(
   profileId: string,
   language: Interview["language"],
   difficulty: Difficulty,
   type: Interview["type"],
+  job?: { id: string; title: string; companyNameRaw: string | null },
 ) {
-  const opener =
-    (await pickRandom({ category: "INTRODUCTION", difficulty })) ?? (await pickRandom({ category: "INTRODUCTION" }));
+  const opener = job
+    ? null
+    : ((await pickRandom({ category: "INTRODUCTION", difficulty })) ?? (await pickRandom({ category: "INTRODUCTION" })));
 
   const interview = await prisma.interview.create({
     data: {
@@ -107,16 +119,19 @@ export async function startInterview(
       language,
       difficulty,
       type,
+      jobPostingId: job?.id ?? null,
       status: "IN_PROGRESS",
       startedAt: new Date(),
       turns: {
-        create: {
-          sequence: 1,
-          questionText: opener ? (language === "EN" ? opener.textEn : opener.textDe) : FALLBACK_OPENER[language],
-          questionSource: "BANK",
-          category: opener?.category ?? "INTRODUCTION",
-          bankQuestionCode: opener?.code ?? null,
-        },
+        create: job
+          ? { sequence: 1, questionText: jobOpener(language, job), questionSource: "GENERATED_JOB", category: "INTRODUCTION" }
+          : {
+              sequence: 1,
+              questionText: opener ? (language === "EN" ? opener.textEn : opener.textDe) : FALLBACK_OPENER[language],
+              questionSource: "BANK",
+              category: opener?.category ?? "INTRODUCTION",
+              bankQuestionCode: opener?.code ?? null,
+            },
       },
     },
     include: { turns: true },
@@ -155,14 +170,28 @@ export async function processAnswer(
 }
 
 async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answerText: string): Promise<ProcessAnswerResult> {
-  const [profile, experiences, projects, skills, allTurns, existingClaims] = await Promise.all([
+  const [profile, experiences, projects, skills, allTurns, existingClaims, job] = await Promise.all([
     prisma.candidateProfile.findUniqueOrThrow({ where: { id: interview.profileId } }),
     prisma.experience.findMany({ where: { profileId: interview.profileId } }),
     prisma.projectEntry.findMany({ where: { profileId: interview.profileId } }),
     prisma.skillEntry.findMany({ where: { profileId: interview.profileId } }),
     prisma.interviewTurn.findMany({ where: { interviewId: interview.id }, orderBy: { sequence: "asc" } }),
     prisma.interviewClaim.findMany({ where: { interviewId: interview.id } }),
+    interview.jobPostingId
+      ? prisma.jobPosting.findUnique({
+          where: { id: interview.jobPostingId },
+          select: { title: true, companyNameRaw: true, location: true, rawDescription: true, requiredSkills: true, germanRequirement: true },
+        })
+      : Promise.resolve(null),
   ]);
+
+  // Job-focused interview: give the interviewer the posting and the job questions it already asked.
+  const jobContext: JobContext | null = job
+    ? {
+        ...job,
+        askedJobQuestions: allTurns.filter((t) => t.questionSource === "GENERATED_JOB" && t.sequence > 1).map((t) => t.questionText),
+      }
+    : null;
 
   const turnsById = new Map(allTurns.map((t) => [t.id, t]));
   const chainDepth = countChainDepth(turn, turnsById);
@@ -177,6 +206,7 @@ async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answe
     claims: existingClaims,
     latestQuestion: turn.questionText,
     latestAnswer: answerText,
+    job: jobContext,
   });
 
   // --- Decide (no writes yet) ---
@@ -207,8 +237,8 @@ async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answe
     chainDepth < MAX_CHAINED_FOLLOWUPS;
 
   let nextTurnData: Prisma.InterviewTurnUncheckedCreateInput | null = null;
-  const reachedEnd =
-    (!wantsFollowUp && allTurns.length >= TARGET_TURNS && coreCovered) || allTurns.length >= HARD_CAP_TURNS;
+  const target = jobContext ? TARGET_TURNS_JOB : TARGET_TURNS;
+  const reachedEnd = (!wantsFollowUp && allTurns.length >= target && coreCovered) || allTurns.length >= HARD_CAP_TURNS;
 
   if (!reachedEnd) {
     if (wantsFollowUp) {
@@ -220,7 +250,22 @@ async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answe
         parentTurnId: turn.id,
       };
     } else {
-      const bankQ = await pickNextBankQuestion(interview, allTurns);
+      // Job-focused: roughly two AI-written questions about the posting per bank question —
+      // a bank question only after two job questions in a row (the bank keeps core HR ground
+      // covered; job questions with a core category count toward coverage too).
+      const newQuestions = allTurns.filter((t) => t.questionSource !== "GENERATED_FOLLOWUP");
+      const lastTwoWereJob = newQuestions.slice(-2).length === 2 && newQuestions.slice(-2).every((t) => t.questionSource === "GENERATED_JOB");
+      const jobTurn = !lastTwoWereJob && result.jobQuestionDe && result.jobQuestionEn;
+      if (jobContext && jobTurn) {
+        nextTurnData = {
+          interviewId: interview.id,
+          sequence: allTurns.length + 1,
+          questionText: interview.language === "EN" ? result.jobQuestionEn! : result.jobQuestionDe!,
+          questionSource: "GENERATED_JOB",
+          category: result.jobQuestionCategory,
+        };
+      }
+      const bankQ = nextTurnData ? null : await pickNextBankQuestion(interview, allTurns);
       if (bankQ) {
         nextTurnData = {
           interviewId: interview.id,

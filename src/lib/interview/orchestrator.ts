@@ -27,12 +27,32 @@ Respond with ONLY a JSON object, no markdown, matching exactly this shape:
   "claims": [{ "topic": string, "claimText": string, "isVague": boolean }],
   "action": "follow_up" | "next_bank_question",
   "followUpQuestionDe": string | null,
-  "followUpQuestionEn": string | null
+  "followUpQuestionEn": string | null,
+  "jobQuestionDe": string | null,
+  "jobQuestionEn": string | null,
+  "jobQuestionCategory": string | null
 }
 
 "claims": the concrete topics/facts the candidate's latest answer reveals. Keep "topic" short, lowercase, and reusable across turns (e.g. "motivation", "teamwork", "aws project") so repeated mentions of the same thing share the same topic string.
 Set "action" to "follow_up" only when there is a genuinely useful, specific follow-up about something the candidate just said (especially if vague). Otherwise "next_bank_question".
-When action is "follow_up": fill BOTH followUpQuestionDe and followUpQuestionEn (German/English translations of the same question), addressing the candidate formally ("Sie") in German. When action is "next_bank_question": set both to null.`;
+When action is "follow_up": fill BOTH followUpQuestionDe and followUpQuestionEn (German/English translations of the same question), addressing the candidate formally ("Sie") in German. When action is "next_bank_question": set both to null.
+
+"jobQuestion…": ONLY when a TARGET JOB is given below — otherwise all three are null. Always propose one fresh question (regardless of "action") that a recruiter for THIS job would ask next: about a concrete requirement, task or skill from the posting, the candidate's fit or a gap between their background and the posting, or their motivation for this role/company. It must cover a DIFFERENT requirement or topic of the posting than every job question already asked — never the same topic in new words — and must not be a follow-up to the latest answer. Base it only on the posting text; never invent facts about the company. Fill jobQuestionDe and jobQuestionEn (translations of the same question, formal "Sie" in German) and set jobQuestionCategory to the best fit of: EXPERIENCE, PROBLEM_SOLVING, WHY_ROLE, WHY_COMPANY, MOTIVATION, TEAMWORK, CONFLICT, STRENGTHS, WEAKNESSES, SITUATIONAL, PRESSURE, LEADERSHIP.`;
+
+const JOB_QUESTION_CATEGORIES = [
+  "EXPERIENCE",
+  "PROBLEM_SOLVING",
+  "WHY_ROLE",
+  "WHY_COMPANY",
+  "MOTIVATION",
+  "TEAMWORK",
+  "CONFLICT",
+  "STRENGTHS",
+  "WEAKNESSES",
+  "SITUATIONAL",
+  "PRESSURE",
+  "LEADERSHIP",
+] as const;
 
 const orchestratorSchema = z.object({
   claims: z
@@ -47,7 +67,26 @@ const orchestratorSchema = z.object({
   action: z.enum(["follow_up", "next_bank_question"]),
   followUpQuestionDe: z.string().trim().max(600).nullish().transform((v) => v || null),
   followUpQuestionEn: z.string().trim().max(600).nullish().transform((v) => v || null),
+  jobQuestionDe: z.string().trim().max(600).nullish().transform((v) => v || null),
+  jobQuestionEn: z.string().trim().max(600).nullish().transform((v) => v || null),
+  jobQuestionCategory: z
+    .enum(JOB_QUESTION_CATEGORIES)
+    .nullish()
+    .catch(null)
+    .transform((v) => v ?? null),
 });
+
+/** The posting a job-focused interview practises for. */
+export interface JobContext {
+  title: string;
+  companyNameRaw: string | null;
+  location: string | null;
+  rawDescription: string;
+  requiredSkills: string[];
+  germanRequirement: string;
+  /** Job questions already asked in this interview (so the model doesn't repeat them). */
+  askedJobQuestions: string[];
+}
 
 export type OrchestratorResult = z.infer<typeof orchestratorSchema>;
 export type OrchestratorClaim = OrchestratorResult["claims"][number];
@@ -70,6 +109,28 @@ interface OrchestratorArgs {
   claims: InterviewClaim[];
   latestQuestion: string;
   latestAnswer: string;
+  job?: JobContext | null;
+}
+
+const GERMAN_REQ_TEXT: Record<string, string> = {
+  EXPLICIT: "German explicitly required",
+  PREFERRED: "German is a plus",
+  NOT_EXPLICIT: "no German requirement stated",
+  UNCLEAR: "posting written in German, no explicit level stated",
+};
+
+function jobSection(job: JobContext): string {
+  return `
+
+TARGET JOB — this interview is practice for this specific posting. Act as the recruiter for this role${job.companyNameRaw ? ` at ${job.companyNameRaw}` : ""}; make follow-ups relevant to the job where natural.
+Title: ${job.title}
+Company: ${job.companyNameRaw ?? "(not stated)"} · Location: ${job.location ?? "(not stated)"}
+German: ${GERMAN_REQ_TEXT[job.germanRequirement] ?? job.germanRequirement}
+Key skills in the posting: ${job.requiredSkills.join(", ") || "(none detected)"}
+Posting (shortened):
+${job.rawDescription.slice(0, 2500)}
+
+Job questions already asked — pick a different topic than all of these: ${job.askedJobQuestions.length ? job.askedJobQuestions.map((q) => `"${q}"`).join(" | ") : "(none yet)"}`;
 }
 
 function buildUserPrompt(args: OrchestratorArgs): string {
@@ -117,7 +178,7 @@ Known claims so far:
 ${claimLines}
 
 Latest question asked: "${latestQuestion}"
-Latest candidate answer: "${latestAnswer}"`;
+Latest candidate answer: "${latestAnswer}"${args.job ? jobSection(args.job) : ""}`;
 }
 
 export async function callOrchestrator(args: OrchestratorArgs): Promise<OrchestratorResult> {
@@ -125,7 +186,15 @@ export async function callOrchestrator(args: OrchestratorArgs): Promise<Orchestr
 
   if (!result) {
     // Deterministic fallback keeps the interview moving even without a working API key.
-    return { claims: [], action: "next_bank_question", followUpQuestionDe: null, followUpQuestionEn: null };
+    return {
+      claims: [],
+      action: "next_bank_question",
+      followUpQuestionDe: null,
+      followUpQuestionEn: null,
+      jobQuestionDe: null,
+      jobQuestionEn: null,
+      jobQuestionCategory: null,
+    };
   }
 
   return result;

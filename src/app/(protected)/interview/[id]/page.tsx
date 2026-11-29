@@ -4,6 +4,7 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { IconBriefcase } from "@/components/ui/Icons";
 import { InterviewConversation } from "@/components/InterviewConversation";
 import type { FeedbackReport } from "@/lib/interview/feedback";
 
@@ -16,7 +17,12 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
 
   const interview = await prisma.interview.findUnique({
     where: { id },
-    include: { turns: { orderBy: { sequence: "asc" } }, profile: true, feedback: true },
+    include: {
+      turns: { orderBy: { sequence: "asc" } },
+      profile: true,
+      feedback: true,
+      jobPosting: { select: { id: true, title: true, companyNameRaw: true, location: true } },
+    },
   });
 
   if (!interview || interview.profile.userId !== userId) notFound();
@@ -35,6 +41,17 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
       >
         <span aria-hidden="true">←</span> {t.history.backToHistory}
       </Link>
+      {interview.jobPosting && (
+        <div className="mb-4 flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-black bg-gold-tint/60 px-4 py-3 text-sm">
+          <IconBriefcase size={18} className="shrink-0" />
+          <span className="text-ink-soft">{t.interview.practisingFor}</span>
+          <span className="font-bold">{interview.jobPosting.title}</span>
+          {interview.jobPosting.companyNameRaw && <span className="text-ink-soft">· {interview.jobPosting.companyNameRaw}</span>}
+          <Link href={`/jobs/${interview.jobPosting.id}`} className="ml-auto font-semibold text-red hover:text-red-dark">
+            {t.interview.viewJob} →
+          </Link>
+        </div>
+      )}
       <InterviewConversation
         interviewId={interview.id}
         initialTurns={interview.turns}

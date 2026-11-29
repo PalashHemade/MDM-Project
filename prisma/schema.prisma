@@ -466,4 +466,6 @@ enum InterviewStatus {
 enum QuestionSource {
   BANK
   GENERATED_FOLLOWUP
+  /// A fresh question the AI wrote about the target job posting (job-focused interviews).
+  GENERATED_JOB
 }
