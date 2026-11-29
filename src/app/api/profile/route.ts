@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { CEFRLevel, TargetLocation, TargetCompanyType } from "@/generated/prisma/enums";
+import { JOB_FIELD_KEYS } from "@/lib/jobs/fields";
 
 const cefrValues = Object.values(CEFRLevel) as unknown as [CEFRLevel, ...CEFRLevel[]];
 const targetLocationValues = Object.values(TargetLocation) as unknown as [TargetLocation, ...TargetLocation[]];
@@ -28,6 +29,7 @@ const profileSchema = z.object({
   careerGoals: z.string().trim().max(2000).optional().nullable(),
   hobbies: tagList,
   interests: tagList,
+  jobFields: z.array(z.enum(JOB_FIELD_KEYS)).max(2).optional(),
 });
 
 export async function GET() {

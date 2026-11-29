@@ -22,11 +22,11 @@ export const NAV_ITEMS: { key: NavKey; href: string; Icon: typeof IconHome }[] =
   { key: "profile", href: "/profile", Icon: IconUser },
   { key: "cv", href: "/cv", Icon: IconFile },
   { key: "interview", href: "/interview/setup", Icon: IconChat },
+  { key: "jobs", href: "/jobs", Icon: IconBriefcase },
   { key: "history", href: "/history", Icon: IconClock },
 ];
 
 const COMING_SOON: { key: NavKey; Icon: typeof IconHome }[] = [
-  { key: "jobs", Icon: IconBriefcase },
   { key: "companies", Icon: IconBuilding },
   { key: "prep", Icon: IconBook },
   { key: "german", Icon: IconLanguage },
