@@ -209,6 +209,7 @@ export interface Dictionary {
     jobFocused: string;
     jobFocusedSub: string;
     jobFocusedCta: string;
+    companyFocusedCta: string;
     languageLabel: string;
     languageHint: string;
     german: string;
@@ -312,6 +313,38 @@ export interface Dictionary {
       fillersShort: string;
       longPausesShort: string;
     };
+  };
+  companies: {
+    title: string;
+    subtitle: string;
+    moreSoon: string;
+    filterAll: string;
+    openGuide: string;
+    lastScore: string;
+    practised: string;
+    headquarters: string;
+    back: string;
+    aboutTitle: string;
+    lookForTitle: string;
+    processTitle: string;
+    germanTitle: string;
+    tipsTitle: string;
+    phrasesTitle: string;
+    phrasesHint: string;
+    questionsTitle: string;
+    questionsBadge: string;
+    questionsNote: string;
+    sourcesTitle: string;
+    checked: string;
+    officialLabel: string;
+    adviceLabel: string;
+    legend: string;
+    practiceTitle: string;
+    practiceSub: string;
+    disclaimer: string;
+    viewGuide: string;
+    industries: { automotive: string; software: string; technology: string; };
+    germanBadges: { required: string; jobAd: string; englishOk: string; notStated: string; };
   };
   auth: {
     email: string;
@@ -633,10 +666,11 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       germanyFocused: "Deutschland-Fokus",
       germanyFocusedSub: "Umzug, Kultur, Motivation",
       companyFocused: "Firmen-Fokus",
-      companyFocusedSub: "Für eine bestimmte Firma",
+      companyFocusedSub: "Mercedes-Benz, BMW, SAP, Siemens, Bosch …",
       jobFocused: "Job-Fokus",
       jobFocusedSub: "Mit deinem Lebenslauf und einer Stellenanzeige",
       jobFocusedCta: "Stelle unter „Jobs finden“ wählen",
+      companyFocusedCta: "Firma unter „Firmen“ wählen",
       languageLabel: "Interviewsprache",
       languageHint: "In dieser Sprache stellt der Interviewer seine Fragen.",
       german: "Deutsch",
@@ -745,6 +779,38 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         fillersShort: "Füllwörter",
         longPausesShort: "lange Pausen",
       },
+    },
+    companies: {
+      title: "Firmen",
+      subtitle: "Kurze Interview-Leitfäden für Top-Arbeitgeber in Deutschland – und für jede Firma ein eigenes Übungsinterview.",
+      moreSoon: "Weitere Firmen folgen bald.",
+      filterAll: "Alle",
+      openGuide: "Leitfaden öffnen",
+      lastScore: "Zuletzt geübt: {score}",
+      practised: "Geübt",
+      headquarters: "Hauptsitz",
+      back: "Alle Firmen",
+      aboutTitle: "Kurzprofil",
+      lookForTitle: "Worauf sie achten",
+      processTitle: "Bewerbungsprozess",
+      germanTitle: "Deutsch-Erwartung",
+      tipsTitle: "Bewerbungstipps",
+      phrasesTitle: "Einstiegssätze fürs Interview",
+      phrasesHint: "Laut üben und mit deinen eigenen Angaben füllen.",
+      questionsTitle: "Übungsfragen",
+      questionsBadge: "KI-generiert",
+      questionsNote: "Repräsentative Übungsfragen auf Basis der offiziellen Angaben – keine echten, von Bewerbern berichteten Fragen.",
+      sourcesTitle: "Quellen",
+      checked: "Geprüft am {date}",
+      officialLabel: "Offizielle Angabe",
+      adviceLabel: "NordStern-Tipp",
+      legend: "Nummern [1] verweisen auf offizielle Karriereseiten. „NordStern-Tipp“ ist unsere allgemeine Empfehlung.",
+      practiceTitle: "Interview für {company} üben",
+      practiceSub: "Firmenspezifische und allgemeine HR-Fragen, mit Auswertung am Ende.",
+      disclaimer: "Alle Angaben ohne Gewähr – maßgeblich ist immer die aktuelle Stellenanzeige.",
+      viewGuide: "Leitfaden ansehen",
+      industries: { automotive: "Automobil", software: "Software", technology: "Technologie & Industrie" },
+      germanBadges: { required: "Deutsch + Englisch", jobAd: "Sprache laut Stellenanzeige", englishOk: "Englisch willkommen", notStated: "Deutsch: nicht angegeben" },
     },
     auth: {
       email: "E-Mail",
@@ -1064,10 +1130,11 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       germanyFocused: "Germany-focused",
       germanyFocusedSub: "Relocation, culture, motivation",
       companyFocused: "Company-focused",
-      companyFocusedSub: "For a specific company",
+      companyFocusedSub: "Mercedes-Benz, BMW, SAP, Siemens, Bosch …",
       jobFocused: "Job-focused",
       jobFocusedSub: "With your CV and a job posting",
       jobFocusedCta: "Pick a job in “Find jobs”",
+      companyFocusedCta: "Pick a company in “Companies”",
       languageLabel: "Interview language",
       languageHint: "The interviewer asks questions in this language.",
       german: "German",
@@ -1176,6 +1243,38 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         fillersShort: "fillers",
         longPausesShort: "long pauses",
       },
+    },
+    companies: {
+      title: "Companies",
+      subtitle: "Short interview guides for top employers in Germany – and a dedicated practice interview for each company.",
+      moreSoon: "More companies coming soon.",
+      filterAll: "All",
+      openGuide: "Open guide",
+      lastScore: "Last practice: {score}",
+      practised: "Practised",
+      headquarters: "Headquarters",
+      back: "All companies",
+      aboutTitle: "At a glance",
+      lookForTitle: "What they look for",
+      processTitle: "Application process",
+      germanTitle: "German expectations",
+      tipsTitle: "Application tips",
+      phrasesTitle: "Phrases to open the interview",
+      phrasesHint: "Practise out loud and fill in your own details.",
+      questionsTitle: "Practice questions",
+      questionsBadge: "AI-generated",
+      questionsNote: "Representative practice questions based on the official information – not real questions reported by candidates.",
+      sourcesTitle: "Sources",
+      checked: "Checked on {date}",
+      officialLabel: "Official statement",
+      adviceLabel: "NordStern tip",
+      legend: "Numbers [1] link to official careers pages. “NordStern tip” is our general advice.",
+      practiceTitle: "Practise an interview for {company}",
+      practiceSub: "Company-specific and general HR questions, with feedback at the end.",
+      disclaimer: "No guarantee – the current job ad always takes precedence.",
+      viewGuide: "View guide",
+      industries: { automotive: "Automotive", software: "Software", technology: "Technology & industry" },
+      germanBadges: { required: "German + English", jobAd: "Language per job ad", englishOk: "English welcome", notStated: "German: not stated" },
     },
     auth: {
       email: "Email",

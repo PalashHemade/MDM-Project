@@ -192,6 +192,11 @@ Respond with ONLY a JSON object, no markdown, exactly this shape:
 }`;
 }
 
+export interface FeedbackCompany {
+  name: string;
+  lookFor: string[];
+}
+
 export interface FeedbackJob {
   title: string;
   companyNameRaw: string | null;
@@ -204,6 +209,7 @@ function buildPrompt(
   answered: InterviewTurn[],
   repeated: { word: string; count: number }[],
   job?: FeedbackJob | null,
+  company?: FeedbackCompany | null,
 ) {
   const transcript = answered
     .map((t, i) => `Q${i + 1}: ${t.questionText}\nA${i + 1}: ${t.transcript}`)
@@ -217,7 +223,14 @@ For "intent" and "structure", also judge how well the answers connect the candid
 `
     : "";
 
-  return `${jobLine}Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
+  const companyLine = company
+    ? `
+Company practised for: ${company.name}. What the company says it looks for (official careers pages): ${company.lookFor.join("; ") || "(not stated)"}.
+For "intent" and "structure", also judge how well the answers show motivation for ${company.name} and connect the candidate's background to it; mention the company in "summary" and "recommendations" where useful.
+`
+    : "";
+
+  return `${jobLine}${companyLine}Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
 Interview difficulty chosen: ${interview.difficulty}
 
 Repeated content words across all answers (exact counts): ${repetition}
@@ -274,6 +287,7 @@ export async function generateFeedback(
   turns: InterviewTurn[],
   uiLang: UiLanguage,
   job?: FeedbackJob | null,
+  company?: FeedbackCompany | null,
 ): Promise<GenerateFeedbackResult> {
   const answered = turns.filter((t) => t.answeredAt && t.transcript?.trim());
   if (answered.length < MIN_ANSWERS_FOR_FEEDBACK) return { status: "TOO_SHORT" };
@@ -283,7 +297,7 @@ export async function generateFeedback(
 
   const result = await generateJson(
     systemInstruction(interview.language, uiLang),
-    buildPrompt(interview, profile, answered, repeatedWords, job),
+    buildPrompt(interview, profile, answered, repeatedWords, job, company),
     modelSchema,
   );
   if (!result) return { status: "UNAVAILABLE" };

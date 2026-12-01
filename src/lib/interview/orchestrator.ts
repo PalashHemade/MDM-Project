@@ -99,6 +99,21 @@ const INTERVIEW_TYPE_DESCRIPTIONS: Record<Interview["type"], string> = {
   JOB_FOCUSED: "Job-focused HR interview",
 };
 
+/** The company a company-focused interview practises for — facts from its official careers pages. */
+export interface CompanyContext {
+  name: string;
+  about: string[];
+  lookFor: string[];
+}
+
+function companySection(c: CompanyContext): string {
+  return `
+
+TARGET COMPANY — this interview is practice for ${c.name}. Act as a recruiter at ${c.name}; where natural, make follow-ups probe how the candidate's experience and motivation fit this company. Use ONLY these facts (from the company's official careers pages) and never invent anything else about the company:
+About: ${c.about.join(" ")}
+What they look for: ${c.lookFor.join("; ") || "(not stated)"}`;
+}
+
 interface OrchestratorArgs {
   profile: CandidateProfile;
   experiences: Experience[];
@@ -110,6 +125,7 @@ interface OrchestratorArgs {
   latestQuestion: string;
   latestAnswer: string;
   job?: JobContext | null;
+  company?: CompanyContext | null;
 }
 
 const GERMAN_REQ_TEXT: Record<string, string> = {
@@ -178,7 +194,7 @@ Known claims so far:
 ${claimLines}
 
 Latest question asked: "${latestQuestion}"
-Latest candidate answer: "${latestAnswer}"${args.job ? jobSection(args.job) : ""}`;
+Latest candidate answer: "${latestAnswer}"${args.job ? jobSection(args.job) : ""}${args.company ? companySection(args.company) : ""}`;
 }
 
 export async function callOrchestrator(args: OrchestratorArgs): Promise<OrchestratorResult> {

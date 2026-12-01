@@ -20,8 +20,10 @@ export interface JobPracticeText {
   difficulties: Record<Difficulty, string>;
 }
 
-/** Starts a job-focused practice interview for one posting (CV + job description). */
-export function JobPracticeStart({ jobId, defaultLanguage, t }: { jobId: string; defaultLanguage: Lang; t: JobPracticeText }) {
+export type PracticeTarget = { type: "JOB_FOCUSED"; jobPostingId: string } | { type: "COMPANY_FOCUSED"; companySlug: string };
+
+/** Starts a targeted practice interview: for one job posting (CV + job description) or one company guide. */
+export function JobPracticeStart({ target, defaultLanguage, t }: { target: PracticeTarget; defaultLanguage: Lang; t: JobPracticeText }) {
   const router = useRouter();
   const [language, setLanguage] = useState<Lang>(defaultLanguage);
   const [difficulty, setDifficulty] = useState<Difficulty>("INTERMEDIATE");
@@ -35,7 +37,7 @@ export function JobPracticeStart({ jobId, defaultLanguage, t }: { jobId: string;
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "JOB_FOCUSED", jobPostingId: jobId, language, difficulty }),
+        body: JSON.stringify({ ...target, language, difficulty }),
       });
       if (res.status === 401) return router.push("/login");
       const data = await res.json().catch(() => null);

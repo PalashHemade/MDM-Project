@@ -8,7 +8,7 @@ import { rotateRefreshToken } from "@/lib/auth/tokens";
 // 7-day refresh token. Pages and route handlers still do their own
 // authoritative check via getCurrentUserId() — this layer only keeps the
 // session alive and bounces signed-out users away from protected pages.
-const PROTECTED_PAGE_PREFIXES = ["/dashboard", "/profile", "/cv", "/interview", "/history", "/jobs"];
+const PROTECTED_PAGE_PREFIXES = ["/dashboard", "/profile", "/cv", "/interview", "/history", "/jobs", "/companies"];
 
 function isAccessTokenValid(token: string | undefined): boolean {
   if (!token) return false;

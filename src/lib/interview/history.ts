@@ -172,7 +172,7 @@ export interface HistoryRow {
   language: Lang;
   difficulty: Interview["difficulty"];
   type: Interview["type"];
-  /** Title of the job a job-focused interview practised for. */
+  /** Title of the job (job-focused) or company name (company-focused) the interview practised for. */
   jobTitle: string | null;
   answered: number;
   status: HistoryStatus;
@@ -193,6 +193,7 @@ export async function getInterviewHistory(profileId: string, limit: number) {
       difficulty: true,
       type: true,
       jobPosting: { select: { title: true } },
+      company: { select: { name: true } },
       status: true,
       startedAt: true,
       completedAt: true,
@@ -215,7 +216,7 @@ export async function getInterviewHistory(profileId: string, limit: number) {
       language: iv.language,
       difficulty: iv.difficulty,
       type: iv.type,
-      jobTitle: iv.jobPosting?.title ?? null,
+      jobTitle: iv.jobPosting?.title ?? iv.company?.name ?? null,
       answered,
       status,
       levelScore: iv.feedback?.levelScore ?? null,

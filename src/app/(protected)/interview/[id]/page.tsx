@@ -4,7 +4,7 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { IconBriefcase } from "@/components/ui/Icons";
+import { IconBriefcase, IconBuilding } from "@/components/ui/Icons";
 import { InterviewConversation } from "@/components/InterviewConversation";
 import type { FeedbackReport } from "@/lib/interview/feedback";
 
@@ -22,6 +22,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
       profile: true,
       feedback: true,
       jobPosting: { select: { id: true, title: true, companyNameRaw: true, location: true } },
+      company: { select: { slug: true, name: true } },
     },
   });
 
@@ -49,6 +50,16 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
           {interview.jobPosting.companyNameRaw && <span className="text-ink-soft">· {interview.jobPosting.companyNameRaw}</span>}
           <Link href={`/jobs/${interview.jobPosting.id}`} className="ml-auto font-semibold text-red hover:text-red-dark">
             {t.interview.viewJob} →
+          </Link>
+        </div>
+      )}
+      {!interview.jobPosting && interview.company && (
+        <div className="mb-4 flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-black bg-gold-tint/60 px-4 py-3 text-sm">
+          <IconBuilding size={18} className="shrink-0" />
+          <span className="text-ink-soft">{t.interview.practisingFor}</span>
+          <span className="font-bold">{interview.company.name}</span>
+          <Link href={`/companies/${interview.company.slug}`} className="ml-auto font-semibold text-red hover:text-red-dark">
+            {t.companies.viewGuide} →
           </Link>
         </div>
       )}

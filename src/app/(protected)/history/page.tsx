@@ -50,7 +50,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   return (
     <AppShell active="history">
       <div className="fade-up">
-        <PageHeader eyebrow={`06 — ${t.nav.sectionMain}`} title={h.title} subtitle={h.subtitle} />
+        <PageHeader eyebrow={`07 — ${t.nav.sectionMain}`} title={h.title} subtitle={h.subtitle} />
 
         {history.items.length === 0 ? (
           <div className={`${cardBoldClass} flex flex-col items-start gap-4 p-8`}>

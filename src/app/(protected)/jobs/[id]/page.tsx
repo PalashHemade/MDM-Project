@@ -182,7 +182,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
               </a>
             )}
             <JobPracticeStart
-              jobId={job.id}
+              target={{ type: "JOB_FOCUSED", jobPostingId: job.id }}
               defaultLanguage={defaultPracticeLanguage}
               t={{
                 practiceTitle: j.practiceTitle,

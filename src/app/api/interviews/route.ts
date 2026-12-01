@@ -4,9 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { startInterview, AVAILABLE_INTERVIEW_TYPES } from "@/lib/interview/engine";
 import { Difficulty, InterviewLanguage } from "@/generated/prisma/enums";
+import { getCompanyGuide, type CompanyGuide } from "@/lib/companies/guides";
 
 // GENERAL / GERMANY_FOCUSED come from the setup screen; JOB_FOCUSED is started
-// from a job posting and is only valid together with that posting's id.
+// from a job posting (needs its id), COMPANY_FOCUSED from a company guide (needs its slug).
 const setupSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.enum(AVAILABLE_INTERVIEW_TYPES),
@@ -16,6 +17,12 @@ const setupSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("JOB_FOCUSED"),
     jobPostingId: z.string().min(1).max(64),
+    language: z.enum(InterviewLanguage).default("DE"),
+    difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
+  }),
+  z.object({
+    type: z.literal("COMPANY_FOCUSED"),
+    companySlug: z.string().min(1).max(64),
     language: z.enum(InterviewLanguage).default("DE"),
     difficulty: z.enum(Difficulty).default("INTERMEDIATE"),
   }),
@@ -45,6 +52,20 @@ export async function POST(req: NextRequest) {
     job = found;
   }
 
-  const { interview, turn } = await startInterview(profile.id, data.language, data.difficulty, data.type, job);
+  let company: { id: string; guide: CompanyGuide } | undefined;
+  if (data.type === "COMPANY_FOCUSED") {
+    const guide = getCompanyGuide(data.companySlug);
+    if (!guide) return NextResponse.json({ error: "Company not found" }, { status: 404 });
+    // The guide lives in code; the Company row just anchors interviews to it.
+    const row = await prisma.company.upsert({
+      where: { slug: guide.slug },
+      create: { slug: guide.slug, name: guide.name, overview: guide.about[0]?.text.en, industries: [guide.industry], lastVerifiedAt: new Date(guide.checkedAt) },
+      update: { name: guide.name, lastVerifiedAt: new Date(guide.checkedAt) },
+      select: { id: true },
+    });
+    company = { id: row.id, guide };
+  }
+
+  const { interview, turn } = await startInterview(profile.id, data.language, data.difficulty, data.type, job, company);
   return NextResponse.json({ interviewId: interview.id, turn }, { status: 201 });
 }
