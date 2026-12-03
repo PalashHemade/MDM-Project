@@ -9,6 +9,8 @@ import { cardBoldClass, cardClass } from "@/components/ui/styles";
 import { IconCheck, IconSparkle } from "@/components/ui/Icons";
 import { getCompanyGuide, type Fact, type CompanyGuide } from "@/lib/companies/guides";
 import type { UiLanguage } from "@/lib/i18n/dictionaries";
+import { prisma } from "@/lib/prisma";
+import { defaultRoleFor } from "@/lib/interview/role";
 
 function SectionTitle({ children, accent = "bg-black" }: { children: React.ReactNode; accent?: string }) {
   return (
@@ -53,6 +55,9 @@ export default async function CompanyGuidePage({ params }: { params: Promise<{ s
 
   const { lang, t } = await getDictionary();
   const c = t.companies;
+  const profile = await prisma.candidateProfile.findUnique({ where: { userId }, select: { id: true } });
+  if (!profile) redirect("/login");
+  const defaultRole = await defaultRoleFor(profile.id, t.enums.jobField);
   const j = t.jobs;
   const checked = new Date(guide.checkedAt).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", {
     day: "numeric",
@@ -214,6 +219,7 @@ export default async function CompanyGuidePage({ params }: { params: Promise<{ s
             <JobPracticeStart
               target={{ type: "COMPANY_FOCUSED", companySlug: guide.slug }}
               defaultLanguage={guide.german.badge === "englishOk" ? "EN" : "DE"}
+              role={{ label: t.interviewSetup.roleLabel, placeholder: t.interviewSetup.rolePlaceholder, defaultValue: defaultRole }}
               t={{
                 practiceTitle: c.practiceTitle.replace("{company}", guide.name),
                 practiceSub: c.practiceSub,

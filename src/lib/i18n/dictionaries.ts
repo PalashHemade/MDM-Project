@@ -210,6 +210,9 @@ export interface Dictionary {
     jobFocusedSub: string;
     jobFocusedCta: string;
     companyFocusedCta: string;
+    roleLabel: string;
+    roleHint: string;
+    rolePlaceholder: string;
     languageLabel: string;
     languageHint: string;
     german: string;
@@ -241,6 +244,7 @@ export interface Dictionary {
     backToDashboard: string;
     newInterview: string;
     practisingFor: string;
+    roleMeta: string;
     modeSpeak: string;
     modeType: string;
     recordStart: string;
@@ -286,6 +290,7 @@ export interface Dictionary {
     repeatedHint: string;
     tipsTitle: string;
     tipBasedOn: string;
+    review: { title: string; sub: string; why: string; result: string; followUp: string };
     delivery: {
       title: string;
       note: string;
@@ -671,6 +676,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       jobFocusedSub: "Mit deinem Lebenslauf und einer Stellenanzeige",
       jobFocusedCta: "Stelle unter „Jobs finden“ wählen",
       companyFocusedCta: "Firma unter „Firmen“ wählen",
+      roleLabel: "Deine Rolle",
+      roleHint: "Für welche Rolle übst du? Aus deinem Lebenslauf übernommen – du kannst sie ändern.",
+      rolePlaceholder: "z. B. Software-Entwickler, Konstrukteur",
       languageLabel: "Interviewsprache",
       languageHint: "In dieser Sprache stellt der Interviewer seine Fragen.",
       german: "Deutsch",
@@ -701,6 +709,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Zurück zur Übersicht",
       newInterview: "Neues Interview",
       practisingFor: "Übung für",
+      roleMeta: "Rolle: {role}",
       modeSpeak: "Sprechen",
       modeType: "Schreiben",
       recordStart: "Antwort aufnehmen",
@@ -752,6 +761,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Nutze Synonyme, damit deine Antworten abwechslungsreicher klingen.",
       tipsTitle: "Tipps & Tricks",
       tipBasedOn: "Aus deiner Antwort",
+      review: { title: "Warum diese Fragen?", sub: "Was der Interviewer mit jeder Frage prüfen wollte – und wie gut es dir gelungen ist.", why: "Warum diese Frage?", result: "So lief es", followUp: "Nachfrage" },
       delivery: {
         title: "Deine Sprechweise",
         note: "Aus {n} gesprochenen Antworten gemessen · zählt nicht zum Job-ready-Wert.",
@@ -1135,6 +1145,9 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       jobFocusedSub: "With your CV and a job posting",
       jobFocusedCta: "Pick a job in “Find jobs”",
       companyFocusedCta: "Pick a company in “Companies”",
+      roleLabel: "Your role",
+      roleHint: "Which role are you practising for? Taken from your CV – you can change it.",
+      rolePlaceholder: "e.g. software developer, design engineer",
       languageLabel: "Interview language",
       languageHint: "The interviewer asks questions in this language.",
       german: "German",
@@ -1165,6 +1178,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Back to dashboard",
       newInterview: "New interview",
       practisingFor: "Practising for",
+      roleMeta: "Role: {role}",
       modeSpeak: "Speak",
       modeType: "Type",
       recordStart: "Record your answer",
@@ -1216,6 +1230,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Use synonyms so your answers sound more varied.",
       tipsTitle: "Tips & tricks",
       tipBasedOn: "From your answer",
+      review: { title: "Why these questions?", sub: "What the interviewer wanted to check with each question – and how well you did.", why: "Why this question?", result: "How it went", followUp: "Follow-up" },
       delivery: {
         title: "How you spoke",
         note: "Measured from {n} spoken answers · not part of the job-ready score.",

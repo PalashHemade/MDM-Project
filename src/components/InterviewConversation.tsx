@@ -52,6 +52,7 @@ export function InterviewConversation({
   initialFeedback,
   tFeedback,
   difficultyLabels,
+  uiLang,
   userInitial,
 }: {
   interviewId: string;
@@ -64,6 +65,7 @@ export function InterviewConversation({
   initialFeedback: FeedbackReport | null;
   tFeedback: Dictionary["feedback"];
   difficultyLabels: Dictionary["enums"]["difficulty"];
+  uiLang: "de" | "en";
 }) {
   const [turns, setTurns] = useState<InterviewTurn[]>(initialTurns);
   const [status, setStatus] = useState<InterviewStatus>(initialStatus);
@@ -387,6 +389,17 @@ export function InterviewConversation({
             difficultyLabels={difficultyLabels}
             newInterviewLabel={t.newInterview}
             backLabel={t.backToDashboard}
+            uiLang={uiLang}
+            review={turns
+              .filter((turn) => turn.transcript)
+              .map((turn) => ({
+                id: turn.id,
+                sequence: turn.sequence,
+                question: turn.questionText,
+                topicId: turn.topicId,
+                followUp: turn.questionSource === "GENERATED_FOLLOWUP",
+                rationale: (turn.rationale as { de: string; en: string } | null) ?? null,
+              }))}
           />
         </div>
       )}

@@ -13,7 +13,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
   if (!userId) redirect("/login");
 
   const { id } = await params;
-  const { t } = await getDictionary();
+  const { lang, t } = await getDictionary();
 
   const interview = await prisma.interview.findUnique({
     where: { id },
@@ -32,6 +32,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
     t.enums.language[interview.language],
     t.enums.difficulty[interview.difficulty],
     t.enums.interviewType[interview.type],
+    ...(interview.targetRole && interview.type !== "JOB_FOCUSED" ? [t.interview.roleMeta.replace("{role}", interview.targetRole)] : []),
   ];
 
   return (
@@ -74,6 +75,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         initialFeedback={(interview.feedback?.report as FeedbackReport | null | undefined) ?? null}
         tFeedback={t.feedback}
         difficultyLabels={t.enums.difficulty}
+        uiLang={lang}
       />
     </AppShell>
   );

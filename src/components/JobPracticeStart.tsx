@@ -23,8 +23,20 @@ export interface JobPracticeText {
 export type PracticeTarget = { type: "JOB_FOCUSED"; jobPostingId: string } | { type: "COMPANY_FOCUSED"; companySlug: string };
 
 /** Starts a targeted practice interview: for one job posting (CV + job description) or one company guide. */
-export function JobPracticeStart({ target, defaultLanguage, t }: { target: PracticeTarget; defaultLanguage: Lang; t: JobPracticeText }) {
+export function JobPracticeStart({
+  target,
+  defaultLanguage,
+  t,
+  role,
+}: {
+  target: PracticeTarget;
+  defaultLanguage: Lang;
+  t: JobPracticeText;
+  /** Editable "Deine Rolle" field (company interviews); job interviews use the job title. */
+  role?: { label: string; placeholder: string; defaultValue: string };
+}) {
   const router = useRouter();
+  const [roleText, setRoleText] = useState(role?.defaultValue ?? "");
   const [language, setLanguage] = useState<Lang>(defaultLanguage);
   const [difficulty, setDifficulty] = useState<Difficulty>("INTERMEDIATE");
   const [loading, setLoading] = useState(false);
@@ -37,7 +49,7 @@ export function JobPracticeStart({ target, defaultLanguage, t }: { target: Pract
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...target, language, difficulty }),
+        body: JSON.stringify({ ...target, language, difficulty, ...(role ? { targetRole: roleText.trim() } : {}) }),
       });
       if (res.status === 401) return router.push("/login");
       const data = await res.json().catch(() => null);
@@ -66,6 +78,20 @@ export function JobPracticeStart({ target, defaultLanguage, t }: { target: Pract
         </div>
       </div>
 
+      {role && (
+        <label className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{role.label}</span>
+          <input
+            id="practice-role"
+            type="text"
+            value={roleText}
+            maxLength={80}
+            placeholder={role.placeholder}
+            onChange={(e) => setRoleText(e.target.value)}
+            className="w-full rounded-lg border-2 border-border bg-card px-3 py-2 text-base text-ink focus:border-black focus:outline-none focus:ring-2 focus:ring-gold/70"
+          />
+        </label>
+      )}
       <div role="group" aria-label={t.practiceLanguage} className="flex flex-wrap items-center gap-1.5">
         <span className="w-24 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{t.practiceLanguage}</span>
         {(["DE", "EN"] as const).map((l) => (

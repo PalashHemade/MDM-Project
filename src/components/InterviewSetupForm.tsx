@@ -40,8 +40,9 @@ function SelectedDot({ selected }: { selected: boolean }) {
   );
 }
 
-export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
+export function InterviewSetupForm({ t, defaultRole }: { t: Dictionary["interviewSetup"]; defaultRole: string }) {
   const router = useRouter();
+  const [role, setRole] = useState(defaultRole);
   const [language, setLanguage] = useState<InterviewLanguage>("DE");
   const [difficulty, setDifficulty] = useState<Difficulty>("INTERMEDIATE");
   const [type, setType] = useState<InterviewType>("GENERAL");
@@ -73,7 +74,7 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language, difficulty, type }),
+        body: JSON.stringify({ language, difficulty, type, targetRole: role.trim() }),
       });
       if (res.status === 401) {
         router.push("/login");
@@ -115,6 +116,22 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
             ))}
           </div>
         </Field>
+
+        <div>
+          <label htmlFor="setup-role" className="text-sm font-semibold text-ink">
+            {t.roleLabel}
+          </label>
+          <p className="mb-3 mt-0.5 text-xs text-ink-faint">{t.roleHint}</p>
+          <input
+            id="setup-role"
+            type="text"
+            value={role}
+            maxLength={80}
+            placeholder={t.rolePlaceholder}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full rounded-xl border-2 border-border bg-card px-4 py-3 text-base text-ink focus:border-black focus:outline-none focus:ring-2 focus:ring-gold/70 sm:max-w-md"
+          />
+        </div>
 
         <Field label={t.difficultyLabel} hint={t.difficultyHint}>
           <div className="grid gap-3 sm:grid-cols-3">

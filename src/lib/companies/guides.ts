@@ -11,6 +11,7 @@
  */
 
 import type { QuestionCategory } from "@/generated/prisma/enums";
+import type { JobFieldKey } from "@/lib/jobs/fields";
 
 export interface L {
   de: string;
@@ -34,6 +35,17 @@ export type IndustryKey = "automotive" | "software" | "technology";
  */
 export type GermanBadge = "required" | "jobAd" | "englishOk" | "notStated";
 
+/**
+ * A business area from the company's official pages. `fields` (which job fields
+ * typically work there) is NordStern's mapping, used only to judge role fit.
+ */
+export interface BusinessArea {
+  name: string;
+  about: L;
+  fields: JobFieldKey[];
+  src: number;
+}
+
 export interface PracticeQuestion {
   /** Stable code, stored as InterviewTurn.bankQuestionCode ("CO:<slug>:<id>"). */
   id: string;
@@ -51,6 +63,10 @@ export interface CompanyGuide {
   headquarters: string;
   /** Short description of the business, from the official pages. */
   about: Fact[];
+  /** Business areas (official) — used for role fit and by the interviewer. */
+  areas: BusinessArea[];
+  /** Job fields at the heart of the business. A role in another area's field is "adjacent". */
+  coreFields: JobFieldKey[];
   lookFor: Fact[];
   process: { step: L; detail?: L; src?: number }[];
   /** Caveat shown under the process (e.g. "varies by role"). */
@@ -87,6 +103,29 @@ const mercedes: CompanyGuide = {
     {
       text: { de: "Die Karriereseite stellt die Arbeit an der „Zukunft der Mobilität“ in den Mittelpunkt.", en: "The careers site puts working on “the future of mobility” at the centre." },
       src: 1,
+    },
+  ],
+  coreFields: ["mechanical", "electrical"],
+  areas: [
+    { name: "Mercedes-Benz Cars & Vans", about: { de: "Premium-Pkw und Premium-Vans", en: "Premium cars and premium vans" }, fields: ["mechanical", "electrical", "logistics", "marketing_sales"], src: 0 },
+    { name: "Mercedes-Benz Financial Services", about: { de: "Finanzdienstleistungen rund ums Fahrzeug", en: "Financial services around the vehicle" }, fields: ["business_finance"], src: 0 },
+    {
+      name: "MB.OS (Mercedes-Benz Operating System)",
+      about: {
+        de: "Eigenes, updatefähiges Fahrzeug-Betriebssystem (Infotainment, automatisiertes Fahren, Komfort, Fahren & Laden); zentraler Software-Hub in Sindelfingen, weitere Hubs weltweit",
+        en: "Own updatable vehicle operating system (infotainment, automated driving, comfort, driving & charging); central software hub in Sindelfingen, more hubs worldwide",
+      },
+      fields: ["software_it", "data_ai", "electrical"],
+      src: 4,
+    },
+    {
+      name: "IT-Töchter: Mercedes-Benz Tech Innovation, Mercedes-Benz.io, MBition",
+      about: {
+        de: "Software fürs Fahrzeug, Website und E-Commerce, Infotainment; Themen wie KI, Cloud, DevOps, Cybersecurity",
+        en: "Vehicle software, website and e-commerce, infotainment; topics like AI, cloud, DevOps, cyber security",
+      },
+      fields: ["software_it", "data_ai"],
+      src: 5,
     },
   ],
   lookFor: [
@@ -177,6 +216,8 @@ const mercedes: CompanyGuide = {
     { title: "Mercedes-Benz – Direkteinstieg", url: "https://group.mercedes-benz.com/karriere/absolventen/direkteinstieg/" },
     { title: "Mercedes-Benz INspire – So bewerben Sie sich", url: "https://group.mercedes-benz.com/karriere/absolventen/inspire-journey/so-bewerben-sie-sich/" },
     { title: "Mercedes-Benz Ferienjobs – FAQ Auswahlprozess", url: "https://group.mercedes-benz.com/karriere/studenten/ferienjobs/faq-auswahlprozess.html" },
+    { title: "Mercedes-Benz – MB.OS", url: "https://group.mercedes-benz.com/karriere/ueber-uns/mercedes-benz-operating-system/" },
+    { title: "Mercedes-Benz – IT bei Mercedes-Benz", url: "https://group.mercedes-benz.com/karriere/ueber-uns/all-about-it-mercedes-benz/" },
   ],
   checkedAt: CHECKED,
 };
@@ -195,6 +236,15 @@ const bmw: CompanyGuide = {
       text: { de: "Jobfelder reichen von Produktion und Forschung & Entwicklung bis zu IT, Künstlicher Intelligenz und Vertrieb.", en: "Job fields range from production and R&D to IT, artificial intelligence and sales." },
       src: 0,
     },
+  ],
+  coreFields: ["mechanical", "electrical"],
+  areas: [
+    { name: "Research & Development", about: { de: "Forschung und Entwicklung", en: "Research and development" }, fields: ["mechanical", "electrical", "software_it"], src: 0 },
+    { name: "Production", about: { de: "Produktion in den Werken", en: "Production in the plants" }, fields: ["mechanical", "electrical", "logistics"], src: 0 },
+    { name: "IT", about: { de: "IT, u. a. BMW Car IT in Ulm", en: "IT, including BMW Car IT in Ulm" }, fields: ["software_it"], src: 0 },
+    { name: "Artificial Intelligence", about: { de: "Künstliche Intelligenz", en: "Artificial intelligence" }, fields: ["data_ai", "software_it"], src: 0 },
+    { name: "Sales & Aftersales", about: { de: "Vertrieb und Aftersales", en: "Sales and aftersales" }, fields: ["marketing_sales"], src: 0 },
+    { name: "Legal Services, IP & Compliance", about: { de: "Recht, Patente und Compliance", en: "Legal, IP and compliance" }, fields: ["business_finance"], src: 0 },
   ],
   lookFor: [
     { text: { de: "Teamfähigkeit, Motivation und Leistung – entscheidend ist der Gesamteindruck", en: "Teamwork, motivation and performance – the overall impression counts" }, src: 0 },
@@ -309,6 +359,13 @@ const sap: CompanyGuide = {
       src: 1,
     },
   ],
+  coreFields: ["software_it", "data_ai"],
+  areas: [
+    { name: "Engineering", about: { de: "Software-Entwicklung, Cloud, KI", en: "Software development, cloud, AI" }, fields: ["software_it", "data_ai"], src: 2 },
+    { name: "Consulting", about: { de: "Beratung bei Kunden rund um SAP-Lösungen", en: "Consulting customers on SAP solutions" }, fields: ["software_it", "business_finance", "mechanical", "logistics"], src: 2 },
+    { name: "Sales", about: { de: "Vertrieb von Software-Lösungen", en: "Selling software solutions" }, fields: ["marketing_sales"], src: 2 },
+    { name: "Operations", about: { de: "Betrieb und interne Funktionen", en: "Operations and internal functions" }, fields: ["business_finance", "logistics"], src: 2 },
+  ],
   lookFor: [
     { text: { de: "Fähigkeiten, Erfahrung und Motivation – danach wird jede Bewerbung geprüft", en: "Skills, experience and motivation – what every application is reviewed for" }, src: 0 },
     { text: { de: "Bei Berufseinsteigern: Potenzial, Neugier und übertragbare Fähigkeiten", en: "For early careers: potential, curiosity and transferable skills" }, src: 1 },
@@ -382,6 +439,7 @@ const sap: CompanyGuide = {
   sources: [
     { title: "SAP – How we hire", url: "https://jobs.sap.com/en/how-we-hire/" },
     { title: "SAP – Students and graduates", url: "https://jobs.sap.com/en/students-and-graduates/" },
+    { title: "SAP Careers", url: "https://jobs.sap.com/en/" },
   ],
   checkedAt: CHECKED,
 };
@@ -402,6 +460,15 @@ const siemens: CompanyGuide = {
       },
       src: 0,
     },
+  ],
+  // Automation and electrical engineering are the core; software is a big area, but adjacent.
+  coreFields: ["electrical", "mechanical"],
+  areas: [
+    { name: "Digital Industries", about: { de: "Automatisierung und Digitalisierung für die Industrie, inkl. Industrie-Software", en: "Automation and digitalisation for industry, incl. industrial software" }, fields: ["software_it", "electrical", "mechanical", "data_ai"], src: 3 },
+    { name: "Smart Infrastructure", about: { de: "Energiesysteme, Gebäude und Industrie vernetzen", en: "Connecting energy systems, buildings and industries" }, fields: ["electrical", "civil", "software_it"], src: 3 },
+    { name: "Mobility", about: { de: "Digitale Lösungen und Infrastruktur für Bahn- und Mobilitätsbetreiber", en: "Digital solutions and infrastructure for rail and mobility operators" }, fields: ["electrical", "mechanical", "software_it"], src: 3 },
+    { name: "Siemens Advanta", about: { de: "Beratung für digitale und nachhaltige Transformation", en: "Consulting for digital and sustainability transformation" }, fields: ["business_finance", "software_it", "data_ai"], src: 3 },
+    { name: "Siemens Financial Services", about: { de: "Finanzierungslösungen für Unternehmen", en: "Financing solutions for businesses" }, fields: ["business_finance"], src: 3 },
   ],
   lookFor: [
     { text: { de: "„Be yourself“ – zeig, wie du den Alltag mit Siemens verändern kannst", en: "“Be yourself” – show how you can transform the everyday with Siemens" }, src: 0 },
@@ -481,6 +548,7 @@ const siemens: CompanyGuide = {
     { title: "Siemens – How to apply", url: "https://www.siemens.com/en-us/company/jobs/how-to-apply" },
     { title: "Siemens – Early careers", url: "https://www.siemens.com/en-us/company/jobs/early-careers/" },
     { title: "Siemens – Jobs FAQ", url: "https://www.siemens.com/en-gb/company/jobs/faq" },
+    { title: "Siemens – Businesses", url: "https://www.siemens.com/global/en/company/about/businesses.html" },
   ],
   checkedAt: CHECKED,
 };
@@ -505,6 +573,14 @@ const bosch: CompanyGuide = {
       text: { de: "Bosch ist unabhängig von der Börse und dem Zweck der Robert Bosch Stiftung verpflichtet.", en: "Bosch is independent of the stock markets and bound to the purpose of the Robert Bosch Stiftung." },
       src: 1,
     },
+  ],
+  coreFields: ["mechanical", "electrical"],
+  areas: [
+    { name: "Mobility", about: { de: "Technik und Software rund ums Fahrzeug", en: "Technology and software for vehicles" }, fields: ["mechanical", "electrical", "software_it"], src: 0 },
+    { name: "Industrial Technology", about: { de: "Industrietechnik", en: "Industrial technology" }, fields: ["mechanical", "electrical"], src: 0 },
+    { name: "Consumer Goods", about: { de: "Konsumgüter wie Hausgeräte und Elektrowerkzeuge", en: "Consumer goods such as appliances and power tools" }, fields: ["mechanical", "marketing_sales"], src: 0 },
+    { name: "Energy and Building Technology", about: { de: "Energie- und Gebäudetechnik", en: "Energy and building technology" }, fields: ["electrical", "civil"], src: 0 },
+    { name: "Software & Services (bereichsübergreifend)", about: { de: "Produkte kombiniert mit Sensorik, Software und Services", en: "Products combined with sensors, software and services" }, fields: ["software_it", "data_ai"], src: 4 },
   ],
   lookFor: [
     {
@@ -600,6 +676,7 @@ const bosch: CompanyGuide = {
     { title: "Bosch – Why Bosch", url: "https://www.bosch.com/careers/why-bosch/" },
     { title: "Bosch Karriere – FAQ", url: "https://www.bosch.de/karriere/faq/" },
     { title: "Bosch UK – Start your career", url: "https://www.bosch.co.uk/careers/start-your-career/" },
+    { title: "Bosch – Careers", url: "https://www.bosch.com/careers/" },
   ],
   checkedAt: CHECKED,
 };
@@ -610,6 +687,21 @@ const BY_SLUG = new Map(COMPANY_GUIDES.map((g) => [g.slug, g]));
 
 export function getCompanyGuide(slug: string): CompanyGuide | null {
   return BY_SLUG.get(slug) ?? null;
+}
+
+export type RoleFit = "core" | "adjacent" | "outside" | "unknown";
+
+/** How a candidate's job field fits the company: core business, another area of it, or outside. */
+export function roleFit(guide: CompanyGuide, field: JobFieldKey | null): RoleFit {
+  if (!field) return "unknown";
+  if (guide.coreFields.includes(field)) return "core";
+  if (guide.areas.some((a) => a.fields.includes(field))) return "adjacent";
+  return "outside";
+}
+
+/** Areas where this field typically works (the best match first). */
+export function areasForField(guide: CompanyGuide, field: JobFieldKey | null): BusinessArea[] {
+  return field ? guide.areas.filter((a) => a.fields.includes(field)) : [];
 }
 
 export const COMPANY_QUESTION_PREFIX = "CO:";
