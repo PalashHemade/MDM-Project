@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // Only the owner, only for the open question of a running interview.
   const interview = await prisma.interview.findFirst({ where: { id, profile: { userId } }, select: { id: true, status: true, language: true } });
   if (!interview) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (interview.status === "COMPLETE") return NextResponse.json({ error: "Interview already complete" }, { status: 409 });
+  if (interview.status !== "IN_PROGRESS") return NextResponse.json({ error: "Interview is not in progress" }, { status: 409 });
   const turn = await prisma.interviewTurn.findFirst({ where: { id: turnId, interviewId: interview.id }, select: { answeredAt: true } });
   if (!turn) return NextResponse.json({ error: "Turn not found" }, { status: 404 });
   if (turn.answeredAt) return NextResponse.json({ error: "Turn already answered" }, { status: 409 });

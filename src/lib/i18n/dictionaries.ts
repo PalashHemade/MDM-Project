@@ -95,11 +95,18 @@ export interface Dictionary {
     colAnswers: string;
     colStatus: string;
     colScore: string;
-    status: { rated: string; unrated: string; tooShort: string; unfinished: string };
+    status: { rated: string; unrated: string; tooShort: string; unfinished: string; cancelled: string };
     open: string;
     continue: string;
     rate: string;
     loadMore: string;
+    delete: string;
+    deleteConfirm: string;
+    deleteYes: string;
+    deleteNo: string;
+    deleting: string;
+    deleteError: string;
+    practiceLabel: string;
     backToHistory: string;
     jobReadyShort: string;
   };
@@ -209,6 +216,10 @@ export interface Dictionary {
     jobFocused: string;
     jobFocusedSub: string;
     jobFocusedCta: string;
+    companyFocusedCta: string;
+    roleLabel: string;
+    roleHint: string;
+    rolePlaceholder: string;
     languageLabel: string;
     languageHint: string;
     german: string;
@@ -240,6 +251,19 @@ export interface Dictionary {
     backToDashboard: string;
     newInterview: string;
     practisingFor: string;
+    roleMeta: string;
+    endButton: string;
+    endTitle: string;
+    endFinish: string;
+    endFinishHint: string;
+    endCancel: string;
+    endCancelHint: string;
+    endNeedMore: string;
+    endKeep: string;
+    endError: string;
+    cancelledTitle: string;
+    cancelledSub: string;
+    practiceMeta: string;
     modeSpeak: string;
     modeType: string;
     recordStart: string;
@@ -285,6 +309,7 @@ export interface Dictionary {
     repeatedHint: string;
     tipsTitle: string;
     tipBasedOn: string;
+    review: { title: string; sub: string; why: string; result: string; followUp: string };
     delivery: {
       title: string;
       note: string;
@@ -312,6 +337,99 @@ export interface Dictionary {
       fillersShort: string;
       longPausesShort: string;
     };
+  };
+  companies: {
+    title: string;
+    subtitle: string;
+    moreSoon: string;
+    filterAll: string;
+    openGuide: string;
+    lastScore: string;
+    practised: string;
+    headquarters: string;
+    back: string;
+    aboutTitle: string;
+    lookForTitle: string;
+    processTitle: string;
+    germanTitle: string;
+    tipsTitle: string;
+    phrasesTitle: string;
+    phrasesHint: string;
+    questionsTitle: string;
+    questionsBadge: string;
+    questionsNote: string;
+    sourcesTitle: string;
+    checked: string;
+    officialLabel: string;
+    adviceLabel: string;
+    legend: string;
+    practiceTitle: string;
+    practiceSub: string;
+    disclaimer: string;
+    viewGuide: string;
+    industries: { automotive: string; technology: string; software: string; finance: string; pharma: string; consumer: string; logistics: string };
+    germanBadges: { required: string; jobAd: string; englishOk: string; notStated: string; };
+  };
+  progressPage: {
+    title: string;
+    subtitle: string;
+    kpiRated: string;
+    kpiAvg: string;
+    kpiChange: string;
+    kpiBest: string;
+    kpiSpoken: string;
+    kpiDrills: string;
+    chartTitle: string;
+    categoriesTitle: string;
+    categoriesSub: string;
+    trendNew: string;
+    mistakesTitle: string;
+    mistakesSub: string;
+    mistakesEmpty: string;
+    speakingTitle: string;
+    speakingSub: string;
+    speakingEmpty: string;
+    empty: string;
+    emptyCta: string;
+    practiceCta: string;
+    listTitle: string;
+    needMore: string;
+    openDetails: string;
+  };
+  practice: {
+    title: string;
+    subtitle: string;
+    empty: string;
+    emptyCta: string;
+    weakTitle: string;
+    avgLabel: string;
+    focusStart: string;
+    focusStarting: string;
+    focusHint: string;
+    focusError: string;
+    drillTitle: string;
+    drillSub: string;
+    drillStart: string;
+    drillEmpty: string;
+    youSaid: string;
+    yourVersion: string;
+    placeholder: string;
+    check: string;
+    correctMsg: string;
+    almostMsg: string;
+    explanationLabel: string;
+    next: string;
+    markCorrect: string;
+    skip: string;
+    resultTitle: string;
+    resultScore: string;
+    again: string;
+    saving: string;
+    saveError: string;
+    progressOf: string;
+    lastDrill: string;
+    languageLabel: string;
+    focusWhy: { intent: string; grammar: string; vocabulary: string; structure: string; register: string; };
   };
   auth: {
     email: string;
@@ -427,7 +545,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       cv: "Lebenslauf",
       jobs: "Jobs finden",
       companies: "Firmen",
-      prep: "Interview-Vorbereitung",
+      prep: "Schwächen üben",
       interview: "KI-Interview",
       history: "Verlauf",
       german: "Deutsch lernen",
@@ -523,11 +641,18 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       colAnswers: "Antworten",
       colStatus: "Status",
       colScore: "Ergebnis",
-      status: { rated: "Bewertet", unrated: "Nicht bewertet", tooShort: "Zu kurz", unfinished: "Unfertig" },
+      status: { rated: "Bewertet", unrated: "Nicht bewertet", tooShort: "Zu kurz", unfinished: "Unfertig", cancelled: "Abgebrochen" },
       open: "Ansehen",
       continue: "Weitermachen",
       rate: "Auswerten",
       loadMore: "Mehr laden",
+      delete: "Löschen",
+      deleteConfirm: "Wirklich löschen?",
+      deleteYes: "Ja, löschen",
+      deleteNo: "Nein",
+      deleting: "Wird gelöscht …",
+      deleteError: "Löschen fehlgeschlagen.",
+      practiceLabel: "Übung: {focus}",
       backToHistory: "Zurück zum Verlauf",
       jobReadyShort: "Job-ready",
     },
@@ -633,10 +758,14 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       germanyFocused: "Deutschland-Fokus",
       germanyFocusedSub: "Umzug, Kultur, Motivation",
       companyFocused: "Firmen-Fokus",
-      companyFocusedSub: "Für eine bestimmte Firma",
+      companyFocusedSub: "30 Top-Arbeitgeber – von Mercedes-Benz bis Lufthansa",
       jobFocused: "Job-Fokus",
       jobFocusedSub: "Mit deinem Lebenslauf und einer Stellenanzeige",
       jobFocusedCta: "Stelle unter „Jobs finden“ wählen",
+      companyFocusedCta: "Firma unter „Firmen“ wählen",
+      roleLabel: "Deine Rolle",
+      roleHint: "Für welche Rolle übst du? Aus deinem Lebenslauf übernommen – du kannst sie ändern.",
+      rolePlaceholder: "z. B. Software-Entwickler, Konstrukteur",
       languageLabel: "Interviewsprache",
       languageHint: "In dieser Sprache stellt der Interviewer seine Fragen.",
       german: "Deutsch",
@@ -667,6 +796,19 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Zurück zur Übersicht",
       newInterview: "Neues Interview",
       practisingFor: "Übung für",
+      roleMeta: "Rolle: {role}",
+      endButton: "Interview beenden",
+      endTitle: "Interview beenden?",
+      endFinish: "Beenden & auswerten",
+      endFinishHint: "Du bekommst die Auswertung für deine {n} Antworten.",
+      endCancel: "Ohne Auswertung abbrechen",
+      endCancelHint: "Wird als „Abgebrochen“ gespeichert – du kannst es später löschen.",
+      endNeedMore: "Für eine Auswertung brauchst du mindestens {min} Antworten (bisher {n}).",
+      endKeep: "Weiter üben",
+      endError: "Das hat nicht geklappt. Bitte versuche es erneut.",
+      cancelledTitle: "Interview abgebrochen",
+      cancelledSub: "Dieses Interview wurde ohne Auswertung beendet.",
+      practiceMeta: "Übung: {focus}",
       modeSpeak: "Sprechen",
       modeType: "Schreiben",
       recordStart: "Antwort aufnehmen",
@@ -718,6 +860,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Nutze Synonyme, damit deine Antworten abwechslungsreicher klingen.",
       tipsTitle: "Tipps & Tricks",
       tipBasedOn: "Aus deiner Antwort",
+      review: { title: "Warum diese Fragen?", sub: "Was der Interviewer mit jeder Frage prüfen wollte – und wie gut es dir gelungen ist.", why: "Warum diese Frage?", result: "So lief es", followUp: "Nachfrage" },
       delivery: {
         title: "Deine Sprechweise",
         note: "Aus {n} gesprochenen Antworten gemessen · zählt nicht zum Job-ready-Wert.",
@@ -745,6 +888,99 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         fillersShort: "Füllwörter",
         longPausesShort: "lange Pausen",
       },
+    },
+    companies: {
+      title: "Firmen",
+      subtitle: "Kurze Interview-Leitfäden für Top-Arbeitgeber in Deutschland – und für jede Firma ein eigenes Übungsinterview.",
+      moreSoon: "Alle Angaben stammen von den offiziellen Karriereseiten der Firmen (Stand: Dezember 2026).",
+      filterAll: "Alle",
+      openGuide: "Leitfaden öffnen",
+      lastScore: "Zuletzt geübt: {score}",
+      practised: "Geübt",
+      headquarters: "Hauptsitz",
+      back: "Alle Firmen",
+      aboutTitle: "Kurzprofil",
+      lookForTitle: "Worauf sie achten",
+      processTitle: "Bewerbungsprozess",
+      germanTitle: "Deutsch-Erwartung",
+      tipsTitle: "Bewerbungstipps",
+      phrasesTitle: "Einstiegssätze fürs Interview",
+      phrasesHint: "Laut üben und mit deinen eigenen Angaben füllen.",
+      questionsTitle: "Übungsfragen",
+      questionsBadge: "KI-generiert",
+      questionsNote: "Repräsentative Übungsfragen auf Basis der offiziellen Angaben – keine echten, von Bewerbern berichteten Fragen.",
+      sourcesTitle: "Quellen",
+      checked: "Geprüft am {date}",
+      officialLabel: "Offizielle Angabe",
+      adviceLabel: "NordStern-Tipp",
+      legend: "Nummern [1] verweisen auf offizielle Karriereseiten. „NordStern-Tipp“ ist unsere allgemeine Empfehlung.",
+      practiceTitle: "Interview für {company} üben",
+      practiceSub: "Firmenspezifische und allgemeine HR-Fragen, mit Auswertung am Ende.",
+      disclaimer: "Alle Angaben ohne Gewähr – maßgeblich ist immer die aktuelle Stellenanzeige.",
+      viewGuide: "Leitfaden ansehen",
+      industries: { automotive: "Automobil", technology: "Technologie & Industrie", software: "Software & Telekom", finance: "Finanzen & Versicherung", pharma: "Chemie, Pharma & Medizin", consumer: "Konsum & Handel", logistics: "Logistik & Luftfahrt" },
+      germanBadges: { required: "Deutsch + Englisch", jobAd: "Sprache laut Stellenanzeige", englishOk: "Englisch willkommen", notStated: "Deutsch: nicht angegeben" },
+    },
+    progressPage: {
+      title: "Fortschritt",
+      subtitle: "So entwickeln sich deine Interviews – Ergebnis für Ergebnis.",
+      kpiRated: "Bewertete Interviews",
+      kpiAvg: "Ø Job-ready (letzte 3)",
+      kpiChange: "Seit dem ersten",
+      kpiBest: "Bestwert",
+      kpiSpoken: "Minuten gesprochen",
+      kpiDrills: "Übungen gemacht",
+      chartTitle: "Job-ready-Wert pro Interview",
+      categoriesTitle: "Kategorien im Trend",
+      categoriesSub: "Letzte 3 Interviews im Vergleich zu den 3 davor.",
+      trendNew: "noch kein Vergleich",
+      mistakesTitle: "Deine häufigsten Fehlerarten",
+      mistakesSub: "Aus den letzten 5 Auswertungen.",
+      mistakesEmpty: "Keine Korrekturen – sehr gut!",
+      speakingTitle: "Sprechweise",
+      speakingSub: "Bewertung deiner gesprochenen Antworten pro Interview.",
+      speakingEmpty: "Noch keine gesprochenen Interviews mit Bewertung.",
+      empty: "Noch keine bewerteten Interviews in dieser Sprache.",
+      emptyCta: "Interview starten",
+      practiceCta: "Schwächen gezielt üben",
+      listTitle: "Alle Ergebnisse",
+      needMore: "Ab 2 Interviews siehst du hier deinen Verlauf.",
+      openDetails: "Alle Details",
+    },
+    practice: {
+      title: "Schwächen üben",
+      subtitle: "Gezieltes Training für deine schwächsten Bereiche – aus deinen eigenen Interviews.",
+      empty: "Sobald du ein Interview mit Auswertung hast, findest du hier dein persönliches Training.",
+      emptyCta: "Interview starten",
+      weakTitle: "Deine schwächsten Bereiche",
+      avgLabel: "Ø {score} in den letzten Interviews",
+      focusStart: "Fokus-Interview starten",
+      focusStarting: "Wird vorbereitet …",
+      focusHint: "4 Fragen, die genau diesen Bereich trainieren – mit Auswertung.",
+      focusError: "Das Interview konnte nicht gestartet werden. Bitte versuche es erneut.",
+      drillTitle: "Deine Fehler korrigieren",
+      drillSub: "Sätze aus deinen Interviews. Schreib sie richtig – dann vergleichen wir.",
+      drillStart: "Training starten ({n} Sätze)",
+      drillEmpty: "Keine Korrekturen gefunden – mach ein Interview, dann üben wir deine Sätze.",
+      youSaid: "Du hast gesagt",
+      yourVersion: "Deine Version",
+      placeholder: "Schreib den Satz richtig …",
+      check: "Prüfen",
+      correctMsg: "Richtig!",
+      almostMsg: "Nicht ganz – so ist es richtig:",
+      explanationLabel: "Warum",
+      next: "Weiter",
+      markCorrect: "Meins war auch richtig",
+      skip: "Überspringen",
+      resultTitle: "Geschafft!",
+      resultScore: "{correct} von {total} richtig",
+      again: "Nochmal üben",
+      saving: "Wird gespeichert …",
+      saveError: "Ergebnis konnte nicht gespeichert werden.",
+      progressOf: "Satz {i} von {n}",
+      lastDrill: "Zuletzt: {correct}/{total} richtig",
+      languageLabel: "Sprache",
+      focusWhy: { intent: "Beantworte genau die gestellte Frage – mit klaren Gründen.", grammar: "Verbstellung und Nebensätze (weil, dass, wenn) beim Sprechen.", vocabulary: "Abwechslungsreiche, präzise Fachwörter statt Wiederholungen.", structure: "Antworten mit Beispiel: Situation → Aufgabe → Handlung → Ergebnis.", register: "Höflich und formell bleiben – auch in heiklen Situationen." },
     },
     auth: {
       email: "E-Mail",
@@ -858,7 +1094,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       cv: "CV",
       jobs: "Find Jobs",
       companies: "Companies",
-      prep: "Interview Prep",
+      prep: "Practise weak spots",
       interview: "AI Interview",
       history: "History",
       german: "German for Work",
@@ -954,11 +1190,18 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       colAnswers: "Answers",
       colStatus: "Status",
       colScore: "Score",
-      status: { rated: "Rated", unrated: "Not rated", tooShort: "Too short", unfinished: "Unfinished" },
+      status: { rated: "Rated", unrated: "Not rated", tooShort: "Too short", unfinished: "Unfinished", cancelled: "Cancelled" },
       open: "View",
       continue: "Continue",
       rate: "Rate",
       loadMore: "Load more",
+      delete: "Delete",
+      deleteConfirm: "Delete for good?",
+      deleteYes: "Yes, delete",
+      deleteNo: "No",
+      deleting: "Deleting …",
+      deleteError: "Delete failed.",
+      practiceLabel: "Practice: {focus}",
       backToHistory: "Back to history",
       jobReadyShort: "Job-ready",
     },
@@ -1064,10 +1307,14 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       germanyFocused: "Germany-focused",
       germanyFocusedSub: "Relocation, culture, motivation",
       companyFocused: "Company-focused",
-      companyFocusedSub: "For a specific company",
+      companyFocusedSub: "30 top employers – from Mercedes-Benz to Lufthansa",
       jobFocused: "Job-focused",
       jobFocusedSub: "With your CV and a job posting",
       jobFocusedCta: "Pick a job in “Find jobs”",
+      companyFocusedCta: "Pick a company in “Companies”",
+      roleLabel: "Your role",
+      roleHint: "Which role are you practising for? Taken from your CV – you can change it.",
+      rolePlaceholder: "e.g. software developer, design engineer",
       languageLabel: "Interview language",
       languageHint: "The interviewer asks questions in this language.",
       german: "German",
@@ -1098,6 +1345,19 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       backToDashboard: "Back to dashboard",
       newInterview: "New interview",
       practisingFor: "Practising for",
+      roleMeta: "Role: {role}",
+      endButton: "End interview",
+      endTitle: "End the interview?",
+      endFinish: "End & get feedback",
+      endFinishHint: "You'll get feedback on your {n} answers.",
+      endCancel: "Cancel without feedback",
+      endCancelHint: "Saved as “Cancelled” – you can delete it later.",
+      endNeedMore: "You need at least {min} answers for feedback (so far {n}).",
+      endKeep: "Keep going",
+      endError: "That didn't work. Please try again.",
+      cancelledTitle: "Interview cancelled",
+      cancelledSub: "This interview was ended without feedback.",
+      practiceMeta: "Practice: {focus}",
       modeSpeak: "Speak",
       modeType: "Type",
       recordStart: "Record your answer",
@@ -1149,6 +1409,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
       repeatedHint: "Use synonyms so your answers sound more varied.",
       tipsTitle: "Tips & tricks",
       tipBasedOn: "From your answer",
+      review: { title: "Why these questions?", sub: "What the interviewer wanted to check with each question – and how well you did.", why: "Why this question?", result: "How it went", followUp: "Follow-up" },
       delivery: {
         title: "How you spoke",
         note: "Measured from {n} spoken answers · not part of the job-ready score.",
@@ -1176,6 +1437,99 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
         fillersShort: "fillers",
         longPausesShort: "long pauses",
       },
+    },
+    companies: {
+      title: "Companies",
+      subtitle: "Short interview guides for top employers in Germany – and a dedicated practice interview for each company.",
+      moreSoon: "All information comes from the companies' official careers pages (as of December 2026).",
+      filterAll: "All",
+      openGuide: "Open guide",
+      lastScore: "Last practice: {score}",
+      practised: "Practised",
+      headquarters: "Headquarters",
+      back: "All companies",
+      aboutTitle: "At a glance",
+      lookForTitle: "What they look for",
+      processTitle: "Application process",
+      germanTitle: "German expectations",
+      tipsTitle: "Application tips",
+      phrasesTitle: "Phrases to open the interview",
+      phrasesHint: "Practise out loud and fill in your own details.",
+      questionsTitle: "Practice questions",
+      questionsBadge: "AI-generated",
+      questionsNote: "Representative practice questions based on the official information – not real questions reported by candidates.",
+      sourcesTitle: "Sources",
+      checked: "Checked on {date}",
+      officialLabel: "Official statement",
+      adviceLabel: "NordStern tip",
+      legend: "Numbers [1] link to official careers pages. “NordStern tip” is our general advice.",
+      practiceTitle: "Practise an interview for {company}",
+      practiceSub: "Company-specific and general HR questions, with feedback at the end.",
+      disclaimer: "No guarantee – the current job ad always takes precedence.",
+      viewGuide: "View guide",
+      industries: { automotive: "Automotive", technology: "Technology & industry", software: "Software & telecoms", finance: "Finance & insurance", pharma: "Chemicals, pharma & medtech", consumer: "Consumer & retail", logistics: "Logistics & aviation" },
+      germanBadges: { required: "German + English", jobAd: "Language per job ad", englishOk: "English welcome", notStated: "German: not stated" },
+    },
+    progressPage: {
+      title: "Progress",
+      subtitle: "How your interviews develop – result by result.",
+      kpiRated: "Rated interviews",
+      kpiAvg: "Avg. job-ready (last 3)",
+      kpiChange: "Since the first",
+      kpiBest: "Best",
+      kpiSpoken: "Minutes spoken",
+      kpiDrills: "Drills done",
+      chartTitle: "Job-ready score per interview",
+      categoriesTitle: "Category trends",
+      categoriesSub: "Last 3 interviews compared with the 3 before.",
+      trendNew: "no comparison yet",
+      mistakesTitle: "Your most frequent mistake types",
+      mistakesSub: "From your last 5 reports.",
+      mistakesEmpty: "No corrections – very good!",
+      speakingTitle: "How you speak",
+      speakingSub: "Rating of your spoken answers per interview.",
+      speakingEmpty: "No rated spoken interviews yet.",
+      empty: "No rated interviews in this language yet.",
+      emptyCta: "Start an interview",
+      practiceCta: "Practise your weak spots",
+      listTitle: "All results",
+      needMore: "From 2 interviews on you'll see your trend here.",
+      openDetails: "All details",
+    },
+    practice: {
+      title: "Practise weak spots",
+      subtitle: "Targeted training for your weakest areas – built from your own interviews.",
+      empty: "Once you have a rated interview, your personal training appears here.",
+      emptyCta: "Start an interview",
+      weakTitle: "Your weakest areas",
+      avgLabel: "Avg. {score} in your recent interviews",
+      focusStart: "Start focus interview",
+      focusStarting: "Preparing …",
+      focusHint: "4 questions that train exactly this area – with feedback.",
+      focusError: "The interview couldn't be started. Please try again.",
+      drillTitle: "Fix your own mistakes",
+      drillSub: "Sentences from your interviews. Write them correctly – then we compare.",
+      drillStart: "Start training ({n} sentences)",
+      drillEmpty: "No corrections found – do an interview and we'll practise your sentences.",
+      youSaid: "You said",
+      yourVersion: "Your version",
+      placeholder: "Write the sentence correctly …",
+      check: "Check",
+      correctMsg: "Correct!",
+      almostMsg: "Not quite – this is correct:",
+      explanationLabel: "Why",
+      next: "Next",
+      markCorrect: "Mine was correct too",
+      skip: "Skip",
+      resultTitle: "Done!",
+      resultScore: "{correct} of {total} correct",
+      again: "Practise again",
+      saving: "Saving …",
+      saveError: "Couldn't save the result.",
+      progressOf: "Sentence {i} of {n}",
+      lastDrill: "Last time: {correct}/{total} correct",
+      languageLabel: "Language",
+      focusWhy: { intent: "Answer exactly the question asked – with clear reasons.", grammar: "Verb position and subordinate clauses (weil, dass, wenn) when speaking.", vocabulary: "Varied, precise professional words instead of repetition.", structure: "Answers with an example: situation → task → action → result.", register: "Stay polite and formal – even in delicate situations." },
     },
     auth: {
       email: "Email",

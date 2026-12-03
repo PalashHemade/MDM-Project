@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { processAnswer, MAX_ANSWER_LENGTH } from "@/lib/interview/engine";
+import { Prisma } from "@/generated/prisma/client";
 
 const answerSchema = z.object({
   turnId: z.string().min(1).max(64),
@@ -43,8 +44,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!interview) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  if (interview.status === "COMPLETE") {
-    return NextResponse.json({ error: "Interview already complete" }, { status: 409 });
+  // Finished, cancelled (or never started): no more answers.
+  if (interview.status !== "IN_PROGRESS") {
+    return NextResponse.json({ error: "Interview is not in progress" }, { status: 409 });
   }
 
   const turn = await prisma.interviewTurn.findUnique({ where: { id: parsed.data.turnId } });
@@ -52,9 +54,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Turn not found" }, { status: 404 });
   }
 
-  const result = await processAnswer(interview, turn, parsed.data.answerText, parsed.data.speech);
-  if (result.status === "ALREADY_ANSWERED") {
-    return NextResponse.json({ error: "Turn already answered" }, { status: 409 });
+  let result;
+  try {
+    result = await processAnswer(interview, turn, parsed.data.answerText, parsed.data.speech);
+  } catch (err) {
+    // The interview was deleted while this answer was being processed.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && (err.code === "P2025" || err.code === "P2003")) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    throw err;
+  }
+  // Already answered elsewhere, or the interview was ended/cancelled meanwhile: the client reloads.
+  if (result.status === "ALREADY_ANSWERED" || result.status === "STOPPED") {
+    return NextResponse.json({ error: result.status === "STOPPED" ? "Interview was ended" : "Turn already answered" }, { status: 409 });
   }
   return NextResponse.json(result);
 }

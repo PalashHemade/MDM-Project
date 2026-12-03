@@ -4,16 +4,16 @@ import { getCurrentUserId } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/getUiLanguage";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { IconBriefcase } from "@/components/ui/Icons";
+import { IconBriefcase, IconBuilding } from "@/components/ui/Icons";
 import { InterviewConversation } from "@/components/InterviewConversation";
-import type { FeedbackReport } from "@/lib/interview/feedback";
+import { MIN_ANSWERS_FOR_FEEDBACK, type FeedbackReport } from "@/lib/interview/feedback";
 
 export default async function InterviewPage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
   const { id } = await params;
-  const { t } = await getDictionary();
+  const { lang, t } = await getDictionary();
 
   const interview = await prisma.interview.findUnique({
     where: { id },
@@ -22,15 +22,19 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
       profile: true,
       feedback: true,
       jobPosting: { select: { id: true, title: true, companyNameRaw: true, location: true } },
+      company: { select: { slug: true, name: true } },
     },
   });
 
   if (!interview || interview.profile.userId !== userId) notFound();
 
+  const practiceFocus = (interview.plan as { focus?: keyof typeof t.feedback.categories } | null)?.focus ?? null;
   const meta = [
     t.enums.language[interview.language],
     t.enums.difficulty[interview.difficulty],
     t.enums.interviewType[interview.type],
+    ...(interview.targetRole && interview.type !== "JOB_FOCUSED" ? [t.interview.roleMeta.replace("{role}", interview.targetRole)] : []),
+    ...(practiceFocus ? [t.interview.practiceMeta.replace("{focus}", t.feedback.categories[practiceFocus])] : []),
   ];
 
   return (
@@ -52,6 +56,16 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
           </Link>
         </div>
       )}
+      {!interview.jobPosting && interview.company && (
+        <div className="mb-4 flex max-w-3xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-black bg-gold-tint/60 px-4 py-3 text-sm">
+          <IconBuilding size={18} className="shrink-0" />
+          <span className="text-ink-soft">{t.interview.practisingFor}</span>
+          <span className="font-bold">{interview.company.name}</span>
+          <Link href={`/companies/${interview.company.slug}`} className="ml-auto font-semibold text-red hover:text-red-dark">
+            {t.companies.viewGuide} →
+          </Link>
+        </div>
+      )}
       <InterviewConversation
         interviewId={interview.id}
         initialTurns={interview.turns}
@@ -63,6 +77,9 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         initialFeedback={(interview.feedback?.report as FeedbackReport | null | undefined) ?? null}
         tFeedback={t.feedback}
         difficultyLabels={t.enums.difficulty}
+        uiLang={lang}
+        minAnswers={MIN_ANSWERS_FOR_FEEDBACK}
+        tDelete={t.history}
       />
     </AppShell>
   );

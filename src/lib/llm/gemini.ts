@@ -1,7 +1,10 @@
 import type { z } from "zod";
 
 const MODEL = "gemini-3.1-flash-lite";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+// When the main model is overloaded (503/429) or hangs, retries go to this one instead —
+// the free tier's capacity is per model, so it is usually available when the other isn't.
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const apiUrl = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 // A healthy call takes ~4s. Requests occasionally hang on Google's side; one
 // that hasn't answered in 20s is effectively dead, so abort it and retry once
@@ -17,14 +20,16 @@ async function attemptOnce<S extends z.ZodType>(
   systemInstruction: string,
   userPrompt: string,
   schema: S,
+  timeoutMs: number,
+  model: string,
 ): Promise<Attempt<z.infer<S>>> {
   let res: Response;
   try {
-    res = await fetch(API_URL, {
+    res = await fetch(apiUrl(model), {
       method: "POST",
       // Key goes in a header, not the query string, so it can't leak into URL logs.
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents: [{ role: "user", parts: [{ text: userPrompt }] }],
@@ -73,17 +78,23 @@ export async function generateJson<S extends z.ZodType>(
   systemInstruction: string,
   userPrompt: string,
   schema: S,
+  /** Long outputs (e.g. an interview plan) need more time and attempts than the defaults. */
+  options: { timeoutMs?: number; attempts?: number } = {},
 ): Promise<z.infer<S> | null> {
+  const timeoutMs = options.timeoutMs ?? ATTEMPT_TIMEOUT_MS;
+  const maxAttempts = options.attempts ?? MAX_ATTEMPTS;
   const apiKey = process.env.GOOGLE_AI_API_KEY;
   if (!apiKey) {
     console.warn("GOOGLE_AI_API_KEY is not set — falling back to deterministic behavior.");
     return null;
   }
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const result = await attemptOnce(apiKey, systemInstruction, userPrompt, schema);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    // First attempt on the main model, retries on the fallback model.
+    const model = attempt === 1 ? MODEL : FALLBACK_MODEL;
+    const result = await attemptOnce(apiKey, systemInstruction, userPrompt, schema, timeoutMs, model);
     if (result.ok) return result.value;
-    if (!result.retryable || attempt === MAX_ATTEMPTS) break;
+    if (!result.retryable || attempt === maxAttempts) break;
     await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
   }
   return null;

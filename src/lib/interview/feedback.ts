@@ -3,6 +3,7 @@ import { generateJson } from "@/lib/llm/gemini";
 import type { CandidateProfile, Interview, InterviewTurn } from "@/generated/prisma/client";
 import type { UiLanguage } from "@/lib/i18n/dictionaries";
 import { buildDeliveryReport, readSpeech, type DeliveryReport } from "@/lib/speech/delivery";
+import { readPlan, type InterviewPlan } from "./planner";
 
 /*
  * End-of-interview feedback.
@@ -58,6 +59,8 @@ export interface FeedbackReport {
   delivery?: DeliveryReport | null;
   /** Some answers were spoken, but too few words to score delivery fairly. */
   deliveryTooShort?: boolean;
+  /** Planned interviews: how well each plan topic's purpose was met (shown with "Warum diese Frage?"). */
+  topicNotes?: { topicId: string; note: string }[];
 }
 
 // ---------------------------------------------------------------- repetition stats
@@ -135,6 +138,11 @@ const modelSchema = z.object({
       }),
     )
     .transform((a) => a.slice(0, 4)),
+  topicNotes: z
+    .array(z.object({ topicId: z.string().trim().max(10), note: z.string().trim().min(1).max(300) }))
+    .nullish()
+    .catch(null)
+    .transform((a) => (a ?? []).slice(0, 14)),
 });
 
 function systemInstruction(interviewLanguage: "DE" | "EN", uiLang: UiLanguage) {
@@ -172,8 +180,9 @@ Rules:
 - "strengths": 1–2 genuine, specific things the candidate did well.
 - "recommendations": 2–4 short, actionable next steps for the next practice session.
 - "summary": one or two sentences: first something the candidate genuinely did well, then the single most important thing to improve next.
+- "topicNotes": ONLY when an INTERVIEW PLAN is given: one entry per plan topic that was asked, with its id and ONE short sentence on how well the answer(s) met that topic's purpose and what would make it stronger. Otherwise an empty array.
 - Tone: the SCORES stay honest, but all text is constructive coaching that builds confidence. Phrase weaknesses as next steps ("Try to …", "Next time, …"), never as verdicts. Do not use words like "failed", "poor", "urgent", "significant gap" or "struggled".
-- Write "reason", "summary", "strengths", "recommendations", "explanation" and "tips" in ${explainIn}. Keep "original" and "corrected" in ${target}.
+- Write "reason", "summary", "strengths", "recommendations", "explanation", "tips" and "topicNotes" in ${explainIn}. Keep "original" and "corrected" in ${target}.
 
 Respond with ONLY a JSON object, no markdown, exactly this shape:
 {
@@ -188,8 +197,14 @@ Respond with ONLY a JSON object, no markdown, exactly this shape:
   "strengths": string[],
   "recommendations": string[],
   "corrections": [{ "type": "grammar" | "word_order" | "wording" | "register", "original": string, "corrected": string, "explanation": string }],
-  "tips": [{ "title": string, "detail": string, "basedOn": string }]
+  "tips": [{ "title": string, "detail": string, "basedOn": string }],
+  "topicNotes": [{ "topicId": string, "note": string }]
 }`;
+}
+
+export interface FeedbackCompany {
+  name: string;
+  lookFor: string[];
 }
 
 export interface FeedbackJob {
@@ -204,10 +219,18 @@ function buildPrompt(
   answered: InterviewTurn[],
   repeated: { word: string; count: number }[],
   job?: FeedbackJob | null,
+  company?: FeedbackCompany | null,
+  plan?: InterviewPlan | null,
 ) {
   const transcript = answered
-    .map((t, i) => `Q${i + 1}: ${t.questionText}\nA${i + 1}: ${t.transcript}`)
+    .map((t, i) => `Q${i + 1}${t.topicId ? ` [${t.topicId}]` : ""}: ${t.questionText}\nA${i + 1}: ${t.transcript}`)
     .join("\n\n");
+  const planLine = plan
+    ? `${plan.focus ? `\nThis was a short PRACTICE interview to train "${plan.focus}". In "summary" and "recommendations", say specifically how the candidate did on that skill and what to practise next.\n` : ""}
+INTERVIEW PLAN (topic id · purpose):${plan.role ? ` Role practised: ${plan.role}.` : ""}
+${plan.topics.map((t) => `${t.id} · ${t.title.en}: ${t.purpose.en}`).join("\n")}
+`
+    : "";
   const repetition = repeated.length ? repeated.map((r) => `"${r.word}" ×${r.count}`).join(", ") : "(no content word repeated 3+ times)";
 
   const jobLine = job
@@ -217,7 +240,14 @@ For "intent" and "structure", also judge how well the answers connect the candid
 `
     : "";
 
-  return `${jobLine}Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
+  const companyLine = company
+    ? `
+Company practised for: ${company.name}. What the company says it looks for (official careers pages): ${company.lookFor.join("; ") || "(not stated)"}.
+For "intent" and "structure", also judge how well the answers show motivation for ${company.name} and connect the candidate's background to it; mention the company in "summary" and "recommendations" where useful.
+`
+    : "";
+
+  return `${jobLine}${companyLine}${planLine}Candidate's self-reported levels: German ${profile.germanLevel}, English ${profile.englishLevel}
 Interview difficulty chosen: ${interview.difficulty}
 
 Repeated content words across all answers (exact counts): ${repetition}
@@ -274,16 +304,18 @@ export async function generateFeedback(
   turns: InterviewTurn[],
   uiLang: UiLanguage,
   job?: FeedbackJob | null,
+  company?: FeedbackCompany | null,
 ): Promise<GenerateFeedbackResult> {
   const answered = turns.filter((t) => t.answeredAt && t.transcript?.trim());
   if (answered.length < MIN_ANSWERS_FOR_FEEDBACK) return { status: "TOO_SHORT" };
 
   const answers = answered.map((t) => t.transcript!);
+  const plan = readPlan(interview.plan);
   const repeatedWords = findRepeatedWords(answers);
 
   const result = await generateJson(
     systemInstruction(interview.language, uiLang),
-    buildPrompt(interview, profile, answered, repeatedWords, job),
+    buildPrompt(interview, profile, answered, repeatedWords, job, company, plan),
     modelSchema,
   );
   if (!result) return { status: "UNAVAILABLE" };
@@ -323,6 +355,9 @@ export async function generateFeedback(
       answeredCount: answered.length,
       delivery,
       deliveryTooShort: spoken.length > 0 && !delivery,
+      topicNotes: plan
+        ? result.topicNotes.filter((n, i, all) => answered.some((t) => t.topicId === n.topicId) && all.findIndex((m) => m.topicId === n.topicId) === i)
+        : undefined,
     },
   };
 }

@@ -221,6 +221,18 @@ export default async function DashboardPage() {
           languageLabels={t.enums.language}
           levelLabel={d.levelScoreLabel}
         />
+        {stats.completedCount > 0 && (
+          <div className="-mt-2 flex flex-wrap justify-end gap-3">
+            <Link href="/progress" className={buttonClass("secondary", "px-4 py-2 text-[13px]")}>
+              <IconChart size={16} />
+              {t.progressPage.openDetails}
+            </Link>
+            <Link href="/practice" className={buttonClass("dark", "px-4 py-2 text-[13px]")}>
+              <IconTarget size={16} />
+              {t.progressPage.practiceCta}
+            </Link>
+          </div>
+        )}
 
         {/* Top jobs (best AI/instant match first) */}
         <section className={`${cardBoldClass} p-6`}>

@@ -239,6 +239,10 @@ model Interview {
   status                InterviewStatus                  @default(SETUP)
   startedAt             DateTime?
   completedAt           DateTime?
+  /// The role the candidate practises for (prefilled from profile/CV, or the job title).
+  targetRole            String?
+  /// Interview plan made at the start: role fit + agenda of topics with their purpose (lib/interview/planner.ts).
+  plan                  Json?
   culturalAssessment    CulturalCommunicationAssessment?
   company               Company?                         @relation(fields: [companyId], references: [id])
   jobPosting            JobPosting?                      @relation(fields: [jobPostingId], references: [id])
@@ -265,6 +269,10 @@ model InterviewTurn {
   answeredAt               DateTime?
   bankQuestionCode         String?
   category                 QuestionCategory?
+  /// Plan topic this question belongs to (planned interviews).
+  topicId                  String?
+  /// Why this question was asked, { de, en } — shown after the interview ("Warum diese Frage?").
+  rationale                Json?
   interview                Interview         @relation(fields: [interviewId], references: [id], onDelete: Cascade)
   speechMetric             SpeechMetric?
 
@@ -461,6 +469,8 @@ enum InterviewStatus {
   SETUP
   IN_PROGRESS
   COMPLETE
+  /// Ended by the candidate without a rating (answers are kept until they delete it).
+  CANCELLED
 }
 
 enum QuestionSource {
@@ -468,4 +478,6 @@ enum QuestionSource {
   GENERATED_FOLLOWUP
   /// A fresh question the AI wrote about the target job posting (job-focused interviews).
   GENERATED_JOB
+  /// A fresh question the AI wrote for the next topic of the interview plan.
+  GENERATED_PLAN
 }

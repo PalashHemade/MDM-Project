@@ -164,7 +164,7 @@ export async function getDashboardStats(profileId: string): Promise<DashboardSta
 export const HISTORY_PAGE_SIZE = 20;
 const HISTORY_MAX = 200;
 
-export type HistoryStatus = "rated" | "unrated" | "tooShort" | "unfinished";
+export type HistoryStatus = "rated" | "unrated" | "tooShort" | "unfinished" | "cancelled";
 
 export interface HistoryRow {
   interviewId: string;
@@ -172,8 +172,10 @@ export interface HistoryRow {
   language: Lang;
   difficulty: Interview["difficulty"];
   type: Interview["type"];
-  /** Title of the job a job-focused interview practised for. */
+  /** Title of the job (job-focused) or company name (company-focused) the interview practised for. */
   jobTitle: string | null;
+  /** Practice interviews: the weak area they trained. */
+  practiceFocus: FeedbackCategory | null;
   answered: number;
   status: HistoryStatus;
   levelScore: number | null;
@@ -193,6 +195,8 @@ export async function getInterviewHistory(profileId: string, limit: number) {
       difficulty: true,
       type: true,
       jobPosting: { select: { title: true } },
+      company: { select: { name: true } },
+      plan: true,
       status: true,
       startedAt: true,
       completedAt: true,
@@ -204,7 +208,8 @@ export async function getInterviewHistory(profileId: string, limit: number) {
   const items: HistoryRow[] = rows.slice(0, take).map((iv) => {
     const answered = iv._count.turns;
     let status: HistoryStatus;
-    if (iv.status !== "COMPLETE") status = "unfinished";
+    if (iv.status === "CANCELLED") status = "cancelled";
+    else if (iv.status !== "COMPLETE") status = "unfinished";
     else if (iv.feedback) status = "rated";
     else if (answered < MIN_ANSWERS_FOR_FEEDBACK) status = "tooShort";
     else status = "unrated";
@@ -215,7 +220,8 @@ export async function getInterviewHistory(profileId: string, limit: number) {
       language: iv.language,
       difficulty: iv.difficulty,
       type: iv.type,
-      jobTitle: iv.jobPosting?.title ?? null,
+      jobTitle: iv.jobPosting?.title ?? iv.company?.name ?? null,
+      practiceFocus: ((iv.plan as { focus?: FeedbackCategory } | null)?.focus ?? null) as FeedbackCategory | null,
       answered,
       status,
       levelScore: iv.feedback?.levelScore ?? null,

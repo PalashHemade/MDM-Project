@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { getUiLanguage } from "@/lib/i18n/getUiLanguage";
 import { generateFeedback, weakestReason } from "@/lib/interview/feedback";
+import { getCompanyGuide } from "@/lib/companies/guides";
 
 /**
  * Generates (once) and returns the end-of-interview feedback report.
@@ -21,6 +22,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       feedback: true,
       turns: { orderBy: { sequence: "asc" } },
       jobPosting: { select: { title: true, companyNameRaw: true, requiredSkills: true } },
+      company: { select: { slug: true } },
     },
   });
   if (!interview) return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -32,7 +34,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Interview is not complete yet" }, { status: 409 });
   }
 
-  const result = await generateFeedback(interview, interview.profile, interview.turns, await getUiLanguage(), interview.jobPosting);
+  const guide = interview.company ? getCompanyGuide(interview.company.slug) : null;
+  const company = guide ? { name: guide.name, lookFor: guide.lookFor.filter((f) => f.src !== undefined).map((f) => f.text.en) } : null;
+  const result = await generateFeedback(interview, interview.profile, interview.turns, await getUiLanguage(), interview.jobPosting, company);
 
   if (result.status === "TOO_SHORT") return NextResponse.json({ status: "TOO_SHORT" });
   if (result.status === "UNAVAILABLE") {

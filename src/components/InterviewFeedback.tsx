@@ -189,6 +189,66 @@ async function requestFeedback(interviewId: string): Promise<FetchOutcome> {
   }
 }
 
+export interface ReviewItem {
+  id: string;
+  sequence: number;
+  question: string;
+  topicId: string | null;
+  followUp: boolean;
+  rationale: { de: string; en: string } | null;
+}
+
+/** "Warum diese Fragen?" — after the interview: what each question checked, and how it went. */
+function QuestionReview({
+  items,
+  notes,
+  t,
+  uiLang,
+}: {
+  items: ReviewItem[];
+  notes: Map<string, string>;
+  t: Dictionary["feedback"]["review"];
+  uiLang: "de" | "en";
+}) {
+  const shown = new Set<string>();
+  return (
+    <section className={`${cardClass} p-6`} aria-labelledby="review-title">
+      <SectionTitle accent="bg-gold">
+        <span id="review-title">{t.title}</span>
+      </SectionTitle>
+      <p className="mt-1 text-xs text-ink-faint">{t.sub}</p>
+      <ol className="mt-5 flex flex-col gap-3">
+        {items.map((item) => {
+          // The topic's result note is shown once, under its last question.
+          const lastOfTopic = item.topicId !== null && !items.some((o) => o.topicId === item.topicId && o.sequence > item.sequence);
+          const note = lastOfTopic && item.topicId && !shown.has(item.topicId) ? notes.get(item.topicId) : undefined;
+          if (note && item.topicId) shown.add(item.topicId);
+          return (
+            <li key={item.id} className={`rounded-lg border border-border p-4 ${item.followUp ? "ml-4 border-dashed bg-ground/40 sm:ml-8" : "bg-ground/70"}`}>
+              <p className="text-sm font-semibold">
+                <span className="mr-2 font-heading text-ink-faint">{item.followUp ? `↳ ${t.followUp}` : `${item.sequence}.`}</span>
+                {item.question}
+              </p>
+              {item.rationale && (
+                <p className="mt-2 text-sm text-ink-soft">
+                  <span className="mr-1.5 inline-block rounded bg-black px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">{t.why}</span>
+                  {item.rationale[uiLang]}
+                </p>
+              )}
+              {note && (
+                <p className="mt-2 border-l-2 border-gold pl-2.5 text-sm">
+                  <span className="font-semibold">{t.result}: </span>
+                  {note}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 export function InterviewFeedback({
   interviewId,
   initialReport,
@@ -196,6 +256,8 @@ export function InterviewFeedback({
   difficultyLabels,
   newInterviewLabel,
   backLabel,
+  review = [],
+  uiLang = "de",
 }: {
   interviewId: string;
   initialReport: FeedbackReport | null;
@@ -203,6 +265,8 @@ export function InterviewFeedback({
   difficultyLabels: Dictionary["enums"]["difficulty"];
   newInterviewLabel: string;
   backLabel: string;
+  review?: ReviewItem[];
+  uiLang?: "de" | "en";
 }) {
   const router = useRouter();
   const [report, setReport] = useState<FeedbackReport | null>(initialReport);
@@ -429,6 +493,10 @@ export function InterviewFeedback({
           </div>
         )}
       </section>
+
+      {review.some((r) => r.rationale) && (
+        <QuestionReview items={review} notes={new Map((report.topicNotes ?? []).map((n) => [n.topicId, n.note]))} t={t.review} uiLang={uiLang} />
+      )}
 
       {/* ---------- Tips ---------- */}
       <section className="relative overflow-hidden rounded-2xl bg-black p-6 text-white">

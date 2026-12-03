@@ -40,8 +40,9 @@ function SelectedDot({ selected }: { selected: boolean }) {
   );
 }
 
-export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
+export function InterviewSetupForm({ t, defaultRole }: { t: Dictionary["interviewSetup"]; defaultRole: string }) {
   const router = useRouter();
+  const [role, setRole] = useState(defaultRole);
   const [language, setLanguage] = useState<InterviewLanguage>("DE");
   const [difficulty, setDifficulty] = useState<Difficulty>("INTERMEDIATE");
   const [type, setType] = useState<InterviewType>("GENERAL");
@@ -57,9 +58,8 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
     { value: "INTERMEDIATE", label: t.intermediate, bars: 2 },
     { value: "ADVANCED", label: t.advanced, bars: 3 },
   ];
-  // Company/job-focused need a company or job posting to select, which doesn't
-  // exist yet (Phases 6–7) — shown as "coming soon" rather than silently
-  // behaving like a general interview. Server enforces the same list.
+  // Company- and job-focused interviews need a target, so they start from the
+  // company guide (/companies) or a job posting (/jobs) — shown here as links.
   const types: { value: InterviewType; label: string; sub: string; Icon: typeof IconChat; available: boolean }[] = [
     { value: "GENERAL", label: t.general, sub: t.generalSub, Icon: IconChat, available: true },
     { value: "GERMANY_FOCUSED", label: t.germanyFocused, sub: t.germanyFocusedSub, Icon: IconGlobe, available: true },
@@ -74,7 +74,7 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
       const res = await fetch("/api/interviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language, difficulty, type }),
+        body: JSON.stringify({ language, difficulty, type, targetRole: role.trim() }),
       });
       if (res.status === 401) {
         router.push("/login");
@@ -117,6 +117,22 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
           </div>
         </Field>
 
+        <div>
+          <label htmlFor="setup-role" className="text-sm font-semibold text-ink">
+            {t.roleLabel}
+          </label>
+          <p className="mb-3 mt-0.5 text-xs text-ink-faint">{t.roleHint}</p>
+          <input
+            id="setup-role"
+            type="text"
+            value={role}
+            maxLength={80}
+            placeholder={t.rolePlaceholder}
+            onChange={(e) => setRole(e.target.value)}
+            className="w-full rounded-xl border-2 border-border bg-card px-4 py-3 text-base text-ink focus:border-black focus:outline-none focus:ring-2 focus:ring-gold/70 sm:max-w-md"
+          />
+        </div>
+
         <Field label={t.difficultyLabel} hint={t.difficultyHint}>
           <div className="grid gap-3 sm:grid-cols-3">
             {difficulties.map((d) => {
@@ -144,12 +160,13 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
         <Field label={t.typeLabel} hint={t.typeHint}>
           <div className="grid gap-3 sm:grid-cols-2">
             {types.map(({ value, label, sub, Icon, available }) => {
-              // Job-focused interviews start from a job posting (CV + job description).
-              if (value === "JOB_FOCUSED") {
+              // Job-focused interviews start from a job posting (CV + job description),
+              // company-focused ones from a company guide.
+              if (value === "JOB_FOCUSED" || value === "COMPANY_FOCUSED") {
                 return (
                   <Link
                     key={value}
-                    href="/jobs"
+                    href={value === "JOB_FOCUSED" ? "/jobs" : "/companies"}
                     className="flex items-center gap-3 rounded-xl border-2 border-dashed border-black/40 bg-gold-tint/50 px-4 py-3 text-sm transition-colors hover:border-black hover:bg-gold-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-black text-gold">
@@ -158,7 +175,9 @@ export function InterviewSetupForm({ t }: { t: Dictionary["interviewSetup"] }) {
                     <span className="flex-1">
                       <span className="block font-semibold text-ink">{label}</span>
                       <span className="block text-xs text-ink-soft">{sub}</span>
-                      <span className="mt-0.5 block text-xs font-semibold text-red">{t.jobFocusedCta} →</span>
+                      <span className="mt-0.5 block text-xs font-semibold text-red">
+                        {value === "JOB_FOCUSED" ? t.jobFocusedCta : t.companyFocusedCta} →
+                      </span>
                     </span>
                   </Link>
                 );
