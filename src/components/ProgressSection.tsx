@@ -31,7 +31,7 @@ function formatDate(iso: string, ui: UiLanguage, withYear = false) {
 const PAD = { left: 34, right: 44, top: 18, bottom: 30 };
 const Y_TICKS = [0, 25, 50, 75, 100];
 
-function TrendChart({
+export function TrendChart({
   points,
   ui,
   t,

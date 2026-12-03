@@ -28,8 +28,31 @@ export interface PlanTopic {
   question: L;
 }
 
+/** Feedback categories a practice interview can focus on (mirrors FEEDBACK_CATEGORIES). */
+export const PRACTICE_FOCUSES = ["intent", "grammar", "vocabulary", "structure", "register"] as const;
+export type PracticeFocus = (typeof PRACTICE_FOCUSES)[number];
+
+const FOCUS_BRIEF: Record<PracticeFocus, string> = {
+  intent: "answering exactly the question asked, with clear reasons (no dodging, no empty claims). Ask precise questions that require a specific, reasoned answer.",
+  grammar:
+    "German grammar in speech, especially verb position (verb-second; verb-final after weil/dass/ob/wenn). Ask questions that naturally call for reasons and conditions (\"Warum …?\", \"Was würden Sie tun, wenn …?\") so the candidate must build subordinate clauses.",
+  vocabulary: "varied, precise professional vocabulary instead of repeating basic words. Ask about topics that need specific professional terms (projects, tools, results, teamwork).",
+  structure: "structured answers with a concrete example (situation → task → action → result). Ask behavioural questions that need a real example from the candidate's experience.",
+  register: "professional register: consistent formal 'Sie', polite phrasing, no casual language. Ask about delicate situations (salary, disagreeing with a manager, declining a request, asking for help).",
+};
+
+const FOCUS_SEQUENCE: Record<PracticeFocus, QuestionCategory[]> = {
+  intent: ["INTRODUCTION", "MOTIVATION", "WHY_ROLE", "CAREER_GOALS", "STRENGTHS", "QUESTIONS_FOR_INTERVIEWER"],
+  grammar: ["INTRODUCTION", "EXPERIENCE", "PROBLEM_SOLVING", "FAILURE", "MOTIVATION", "QUESTIONS_FOR_INTERVIEWER"],
+  vocabulary: ["INTRODUCTION", "EXPERIENCE", "STRENGTHS", "TEAMWORK", "SITUATIONAL", "QUESTIONS_FOR_INTERVIEWER"],
+  structure: ["INTRODUCTION", "EXPERIENCE", "CONFLICT", "PROBLEM_SOLVING", "PRESSURE", "QUESTIONS_FOR_INTERVIEWER"],
+  register: ["INTRODUCTION", "SALARY", "CONFLICT", "SITUATIONAL", "GERMAN_WORKPLACE_CULTURE", "QUESTIONS_FOR_INTERVIEWER"],
+};
+
 export interface InterviewPlan {
   version: 1;
+  /** Practice interviews: the weak area this short interview trains. */
+  focus?: PracticeFocus;
   role: string | null;
   roleField: JobFieldKey | null;
   /** Company interviews: how the role fits the company's business. */
@@ -228,6 +251,8 @@ export interface PlanArgs extends CandidateBackground {
   fallbackQuestion: (category: QuestionCategory) => Promise<L | null>;
   /** Fixed opener to use if the AI plan fails (company greeting / job opener). */
   fallbackOpener: L | null;
+  /** Short practice interview that trains one weak feedback category. */
+  focus?: PracticeFocus | null;
 }
 
 /** Normalises a plan: intro first, one closing last, each once-only theme once, capped length. */
@@ -324,7 +349,7 @@ function cvExperienceTopic(background: CandidateBackground): Omit<PlanTopic, "id
 async function fallbackPlan(args: PlanArgs): Promise<Omit<PlanTopic, "id">[]> {
   const topics: Omit<PlanTopic, "id">[] = [];
   const jobTopics = args.job ? jobFallbackTopics(args.job) : [];
-  for (const category of FALLBACK_SEQUENCE[args.type]) {
+  for (const category of args.focus ? FOCUS_SEQUENCE[args.focus] : FALLBACK_SEQUENCE[args.type]) {
     // Job interview: the posting's own tasks replace generic experience/problem-solving questions.
     const fromJob = jobTopics.find((t) => t.category === category);
     if (fromJob) {
@@ -346,10 +371,13 @@ async function fallbackPlan(args: PlanArgs): Promise<Omit<PlanTopic, "id">[]> {
 export async function createPlan(args: PlanArgs): Promise<InterviewPlan> {
   const field = roleFieldFor(args.role, args);
   const fit = args.company ? roleFit(args.company, field) : null;
-  const count = TOPIC_COUNT[args.type];
+  const count = args.focus ? 6 : TOPIC_COUNT[args.type];
+  const focusLine = args.focus
+    ? `\nPRACTICE FOCUS: this is a short practice interview to train the candidate's weakest skill: ${FOCUS_BRIEF[args.focus]} At least 3 of the middle topics must directly train this skill; each purpose should say how the question trains it.`
+    : "";
 
   const prompt = `${targetText({ type: args.type, role: args.role, field, fit, company: args.company, job: args.job })}
-Interview language: ${args.language === "EN" ? "English" : "German"} · Difficulty: ${args.difficulty}
+Interview language: ${args.language === "EN" ? "English" : "German"} · Difficulty: ${args.difficulty}${focusLine}
 
 ${backgroundText(args)}
 
@@ -375,7 +403,7 @@ Write exactly ${count} topics.`;
   const source = topics ? "ai" : "fallback";
   topics ??= await fallbackPlan(args);
 
-  return { version: 1, role: args.role, roleField: field, fit, topics: withIds(topics), source };
+  return { version: 1, ...(args.focus ? { focus: args.focus } : {}), role: args.role, roleField: field, fit, topics: withIds(topics), source };
 }
 
 export function readPlan(value: unknown): InterviewPlan | null {

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { IconBriefcase, IconBuilding } from "@/components/ui/Icons";
 import { InterviewConversation } from "@/components/InterviewConversation";
-import type { FeedbackReport } from "@/lib/interview/feedback";
+import { MIN_ANSWERS_FOR_FEEDBACK, type FeedbackReport } from "@/lib/interview/feedback";
 
 export default async function InterviewPage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await getCurrentUserId();
@@ -28,11 +28,13 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
 
   if (!interview || interview.profile.userId !== userId) notFound();
 
+  const practiceFocus = (interview.plan as { focus?: keyof typeof t.feedback.categories } | null)?.focus ?? null;
   const meta = [
     t.enums.language[interview.language],
     t.enums.difficulty[interview.difficulty],
     t.enums.interviewType[interview.type],
     ...(interview.targetRole && interview.type !== "JOB_FOCUSED" ? [t.interview.roleMeta.replace("{role}", interview.targetRole)] : []),
+    ...(practiceFocus ? [t.interview.practiceMeta.replace("{focus}", t.feedback.categories[practiceFocus])] : []),
   ];
 
   return (
@@ -76,6 +78,8 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         tFeedback={t.feedback}
         difficultyLabels={t.enums.difficulty}
         uiLang={lang}
+        minAnswers={MIN_ANSWERS_FOR_FEEDBACK}
+        tDelete={t.history}
       />
     </AppShell>
   );

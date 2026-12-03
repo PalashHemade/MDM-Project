@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/Button";
 import { cardBoldClass } from "@/components/ui/styles";
 import { InterviewFeedback } from "@/components/InterviewFeedback";
 import type { FeedbackReport } from "@/lib/interview/feedback";
-import { IconArrowRight, IconCheck, IconSparkle } from "@/components/ui/Icons";
+import { IconArrowRight, IconCheck, IconSparkle, IconX } from "@/components/ui/Icons";
+import { DeleteInterviewButton, type DeleteText } from "@/components/DeleteInterviewButton";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/styles";
 import { VoiceAnswer, type SpeechPayload } from "@/components/VoiceAnswer";
 import { useLocalSetting, useIsClient, canRecord, canReadAloud, readAloud, stopReading } from "@/lib/speech/client";
 
@@ -53,6 +56,8 @@ export function InterviewConversation({
   tFeedback,
   difficultyLabels,
   uiLang,
+  minAnswers,
+  tDelete,
   userInitial,
 }: {
   interviewId: string;
@@ -66,6 +71,9 @@ export function InterviewConversation({
   tFeedback: Dictionary["feedback"];
   difficultyLabels: Dictionary["enums"]["difficulty"];
   uiLang: "de" | "en";
+  /** Answers needed before "end & get feedback" is possible. */
+  minAnswers: number;
+  tDelete: DeleteText;
 }) {
   const [turns, setTurns] = useState<InterviewTurn[]>(initialTurns);
   const [status, setStatus] = useState<InterviewStatus>(initialStatus);
@@ -76,6 +84,9 @@ export function InterviewConversation({
   const endRef = useRef<HTMLDivElement>(null);
   const completeRef = useRef<HTMLDivElement>(null);
 
+  const [endOpen, setEndOpen] = useState(false);
+  const [ending, setEnding] = useState<"finish" | "cancel" | null>(null);
+  const [endError, setEndError] = useState(false);
   const currentTurn = turns[turns.length - 1];
   const answeredCount = turns.filter((turn) => turn.transcript).length;
 
@@ -162,6 +173,32 @@ export function InterviewConversation({
 
   const awaitingAnswer = status === "IN_PROGRESS" && currentTurn && !currentTurn.transcript;
 
+  /** Ends the interview early: "finish" (rated, needs minAnswers) or "cancel" (kept as cancelled). */
+  async function endInterview(mode: "finish" | "cancel") {
+    setEnding(mode);
+    setEndError(false);
+    stopReading();
+    try {
+      const res = await fetch(`/api/interviews/${interviewId}/end`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode }),
+      });
+      if (res.status === 401) return router.push("/login");
+      // Already ended elsewhere (other tab / last answer just completed it): show the real state.
+      if (res.status === 409) return window.location.reload();
+      if (!res.ok) throw new Error();
+      // The open question was removed on the server.
+      setTurns((prev) => prev.filter((turn) => turn.transcript));
+      setStatus(mode === "finish" ? "COMPLETE" : "CANCELLED");
+      setEndOpen(false);
+    } catch {
+      setEndError(true);
+    } finally {
+      setEnding(null);
+    }
+  }
+
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       {/* Header */}
@@ -181,12 +218,75 @@ export function InterviewConversation({
               </div>
             </div>
           </div>
-          <span className="flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-black">
-            {status === "COMPLETE" ? <IconCheck size={14} strokeWidth={3} /> : <span className="h-2 w-2 rounded-full bg-red" />}
-            {answeredCount === 1 ? t.answeredOne : t.answeredMany.replace("{n}", String(answeredCount))}
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-black">
+              {status === "COMPLETE" ? (
+                <IconCheck size={14} strokeWidth={3} />
+              ) : status === "CANCELLED" ? (
+                <IconX size={14} strokeWidth={3} />
+              ) : (
+                <span className="h-2 w-2 rounded-full bg-red" />
+              )}
+              {answeredCount === 1 ? t.answeredOne : t.answeredMany.replace("{n}", String(answeredCount))}
+            </span>
+            {status === "IN_PROGRESS" && !endOpen && (
+              <button
+                type="button"
+                onClick={() => setEndOpen(true)}
+                disabled={submitting}
+                className="cursor-pointer rounded-full border border-white/30 px-3 py-1 text-xs font-semibold text-white/80 transition-colors hover:border-white hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                {t.endButton}
+              </button>
+            )}
           </span>
         </div>
       </div>
+
+      {/* End early: finish with feedback, or cancel */}
+      {status === "IN_PROGRESS" && endOpen && (
+        <div className={`${cardBoldClass} flex flex-col gap-3 p-5`} role="dialog" aria-labelledby="end-title">
+          <h2 id="end-title" className="font-bold">
+            {t.endTitle}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {answeredCount >= minAnswers ? (
+              <button
+                type="button"
+                onClick={() => endInterview("finish")}
+                disabled={ending !== null}
+                className="cursor-pointer rounded-xl border-2 border-black bg-gold-tint p-4 text-left transition-colors hover:bg-gold/40 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                <span className="block font-bold">{ending === "finish" ? t.submitting : t.endFinish}</span>
+                <span className="mt-1 block text-xs text-ink-soft">{t.endFinishHint.replace("{n}", String(answeredCount))}</span>
+              </button>
+            ) : (
+              <p className="rounded-xl border-2 border-dashed border-border p-4 text-xs text-ink-soft">
+                {t.endNeedMore.replace("{min}", String(minAnswers)).replace("{n}", String(answeredCount))}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => endInterview("cancel")}
+              disabled={ending !== null}
+              className="cursor-pointer rounded-xl border-2 border-border p-4 text-left transition-colors hover:border-red hover:bg-red-tint disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
+              <span className="block font-bold text-red-dark">{ending === "cancel" ? t.submitting : t.endCancel}</span>
+              <span className="mt-1 block text-xs text-ink-soft">{t.endCancelHint}</span>
+            </button>
+          </div>
+          {endError && (
+            <p role="alert" className="text-sm font-medium text-red-dark">
+              {t.endError}
+            </p>
+          )}
+          <div>
+            <Button type="button" variant="secondary" onClick={() => setEndOpen(false)} disabled={ending !== null}>
+              {t.endKeep}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Conversation */}
       <div className="flex flex-col gap-5" aria-live="polite">
@@ -401,6 +501,27 @@ export function InterviewConversation({
                 rationale: (turn.rationale as { de: string; en: string } | null) ?? null,
               }))}
           />
+        </div>
+      )}
+
+      {status === "CANCELLED" && (
+        <div className={`${cardBoldClass} flex flex-col gap-3 p-5`}>
+          <div>
+            <h2 className="font-bold">{t.cancelledTitle}</h2>
+            <p className="text-sm text-ink-soft">{t.cancelledSub}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/interview/setup" className={buttonClass("goldGlow")}>
+              {t.newInterview}
+              <IconArrowRight size={18} />
+            </Link>
+            <DeleteInterviewButton interviewId={interviewId} t={tDelete} redirectTo="/history" />
+          </div>
+        </div>
+      )}
+      {status === "COMPLETE" && (
+        <div className="flex justify-end">
+          <DeleteInterviewButton interviewId={interviewId} t={tDelete} redirectTo="/history" />
         </div>
       )}
 

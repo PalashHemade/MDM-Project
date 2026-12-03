@@ -469,6 +469,8 @@ enum InterviewStatus {
   SETUP
   IN_PROGRESS
   COMPLETE
+  /// Ended by the candidate without a rating (answers are kept until they delete it).
+  CANCELLED
 }
 
 enum QuestionSource {

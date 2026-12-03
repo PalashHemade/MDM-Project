@@ -24,7 +24,7 @@ export interface Fact {
   src?: number;
 }
 
-export type IndustryKey = "automotive" | "software" | "technology";
+export type IndustryKey = "automotive" | "technology" | "software" | "finance" | "pharma" | "consumer" | "logistics";
 
 /**
  * How the company's own pages describe German for jobs in Germany:
@@ -517,6 +517,13 @@ const siemens: CompanyGuide = {
       src: 0,
     },
     { text: { de: "KI trifft bei Siemens keine Einstellungsentscheidungen.", en: "At Siemens, AI makes no hiring decisions." }, src: 0 },
+    {
+      text: {
+        de: "Einstiege: Praktika, Werkstudentenjobs, Ausbildung, Graduate Program und Einstiegsrollen.",
+        en: "Entry routes: internships, working student jobs, apprenticeships, graduate program and entry-level roles.",
+      },
+      src: 1,
+    },
   ],
   phrases: [
     { de: "Vielen Dank für die Gelegenheit, mich heute vorzustellen.", en: "Thank you for the opportunity to introduce myself today." },
@@ -681,7 +688,9 @@ const bosch: CompanyGuide = {
   checkedAt: CHECKED,
 };
 
-export const COMPANY_GUIDES: CompanyGuide[] = [mercedes, bmw, sap, siemens, bosch];
+import { MORE_GUIDES } from "./guides-more";
+
+export const COMPANY_GUIDES: CompanyGuide[] = [mercedes, bmw, sap, siemens, bosch, ...MORE_GUIDES];
 
 const BY_SLUG = new Map(COMPANY_GUIDES.map((g) => [g.slug, g]));
 

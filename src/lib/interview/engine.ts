@@ -4,7 +4,7 @@ import type { Difficulty, Interview, InterviewTurn, Prisma, QuestionCategory } f
 import { Prisma as PrismaNs } from "@/generated/prisma/client";
 import { analyzeAnswer } from "@/lib/speech/delivery";
 import { COMPANY_QUESTION_PREFIX, companyQuestionCode, getCompanyGuide, type CompanyGuide, type L } from "@/lib/companies/guides";
-import { conductTurn, createPlan, readPlan, type ConductResult, type InterviewPlan, type PlanJob } from "./planner";
+import { conductTurn, createPlan, readPlan, type ConductResult, type InterviewPlan, type PlanJob, type PracticeFocus } from "./planner";
 
 const DbNull = PrismaNs.DbNull;
 
@@ -141,7 +141,7 @@ export async function startInterview(
   language: Interview["language"],
   difficulty: Difficulty,
   type: Interview["type"],
-  opts: { job?: StartJob; company?: { id: string; guide: CompanyGuide }; targetRole?: string | null } = {},
+  opts: { job?: StartJob; company?: { id: string; guide: CompanyGuide }; targetRole?: string | null; focus?: PracticeFocus | null } = {},
 ) {
   const { job, company } = opts;
   const [profile, experiences, projects, skills] = await Promise.all([
@@ -182,6 +182,7 @@ export async function startInterview(
     job,
     fallbackQuestion,
     fallbackOpener,
+    focus: opts.focus ?? null,
   });
   if (plan.topics.length === 0) {
     plan.topics.push({
@@ -225,6 +226,8 @@ export async function startInterview(
 
 export type ProcessAnswerResult =
   | { status: "ALREADY_ANSWERED" }
+  /** The interview was ended or cancelled while this answer was being processed. */
+  | { status: "STOPPED" }
   | { status: "COMPLETE" }
   | { status: "IN_PROGRESS"; turn: InterviewTurn };
 
@@ -288,6 +291,12 @@ async function decideAndAdvance(interview: Interview, turn: InterviewTurn, answe
   const plan = readPlan(interview.plan);
   if (plan) return decidePlanned(interview, turn, plan);
   return decideLegacy(interview, turn, answerText);
+}
+
+/** True unless the candidate ended/cancelled (or deleted) the interview during the AI call. */
+async function stillInProgress(interviewId: string) {
+  const row = await prisma.interview.findUnique({ where: { id: interviewId }, select: { status: true } });
+  return row?.status === "IN_PROGRESS";
 }
 
 /** Claim upserts for the latest answer (shared by planned and legacy interviews). */
@@ -359,6 +368,7 @@ async function decidePlanned(interview: Interview, turn: InterviewTurn, plan: In
       job,
     });
   }
+  if (!(await stillInProgress(interview.id))) return { status: "STOPPED" };
   const claimWrites = claimWritesFor(result?.claims ?? [], existingClaims, interview.id, turn.id);
   const lang = interview.language === "EN" ? "en" : "de";
 
@@ -456,6 +466,8 @@ async function decideLegacy(interview: Interview, turn: InterviewTurn, answerTex
     job: jobContext,
     company: companyContext,
   });
+
+  if (!(await stillInProgress(interview.id))) return { status: "STOPPED" };
 
   // --- Decide (no writes yet) ---
   const claimWrites: Prisma.PrismaPromise<unknown>[] = [];

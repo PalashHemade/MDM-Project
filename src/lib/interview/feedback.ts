@@ -226,7 +226,7 @@ function buildPrompt(
     .map((t, i) => `Q${i + 1}${t.topicId ? ` [${t.topicId}]` : ""}: ${t.questionText}\nA${i + 1}: ${t.transcript}`)
     .join("\n\n");
   const planLine = plan
-    ? `
+    ? `${plan.focus ? `\nThis was a short PRACTICE interview to train "${plan.focus}". In "summary" and "recommendations", say specifically how the candidate did on that skill and what to practise next.\n` : ""}
 INTERVIEW PLAN (topic id · purpose):${plan.role ? ` Role practised: ${plan.role}.` : ""}
 ${plan.topics.map((t) => `${t.id} · ${t.title.en}: ${t.purpose.en}`).join("\n")}
 `

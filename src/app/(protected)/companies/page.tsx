@@ -8,7 +8,7 @@ import { COMPANY_GUIDES, type IndustryKey } from "@/lib/companies/guides";
 import { CompanyGermanBadge } from "@/components/CompanyGermanBadge";
 import { IconArrowRight } from "@/components/ui/Icons";
 
-const INDUSTRIES: IndustryKey[] = ["automotive", "software", "technology"];
+const INDUSTRIES: IndustryKey[] = ["automotive", "technology", "software", "finance", "pharma", "consumer", "logistics"];
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<{ industry?: string }> }) {
   const userId = await getCurrentUserId();
@@ -20,11 +20,15 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
   const c = t.companies;
   const { industry } = await searchParams;
   const active = INDUSTRIES.find((i) => i === industry) ?? null;
-  const guides = active ? COMPANY_GUIDES.filter((g) => g.industry === active) : COMPANY_GUIDES;
+  // Grouped by industry (in filter order), alphabetical within.
+  const guides = (active ? COMPANY_GUIDES.filter((g) => g.industry === active) : [...COMPANY_GUIDES]).sort(
+    (a, b) => INDUSTRIES.indexOf(a.industry) - INDUSTRIES.indexOf(b.industry) || a.name.localeCompare(b.name, "de"),
+  );
 
   // Latest rated practice per company, so the grid shows where the candidate already stands.
   const practised = await prisma.interview.findMany({
-    where: { profileId: profile.id, type: "COMPANY_FOCUSED", company: { isNot: null } },
+    // Running or finished interviews only (cancelled ones don't count as "practised").
+    where: { profileId: profile.id, type: "COMPANY_FOCUSED", company: { isNot: null }, status: { in: ["IN_PROGRESS", "COMPLETE"] } },
     orderBy: { startedAt: "desc" },
     select: { company: { select: { slug: true } }, feedback: { select: { levelScore: true } } },
     take: 100,
