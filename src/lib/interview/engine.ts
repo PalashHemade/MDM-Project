@@ -373,7 +373,18 @@ async function decidePlanned(interview: Interview, turn: InterviewTurn, plan: In
   const lang = interview.language === "EN" ? "en" : "de";
 
   let nextTurnData: Prisma.InterviewTurnUncheckedCreateInput | null = null;
-  if (slotsLeft > 0 && allowFollowUp && result?.action === "follow_up" && result.followUpDe && result.followUpEn) {
+  // The model sometimes puts the learner note ("Hakt nach: Deine Antwort …") where the question belongs;
+  // such text is never asked — the interview moves on to the next topic instead.
+  const isNote = (s: string) => /^\s*(hakt nach|follow-up)\s*:/i.test(s);
+  if (
+    slotsLeft > 0 &&
+    allowFollowUp &&
+    result?.action === "follow_up" &&
+    result.followUpDe &&
+    result.followUpEn &&
+    !isNote(result.followUpDe) &&
+    !isNote(result.followUpEn)
+  ) {
     nextTurnData = {
       interviewId: interview.id,
       sequence: allTurns.length + 1,
