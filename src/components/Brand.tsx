@@ -5,7 +5,7 @@ export const BRAND_NAME = "NordStern";
 /**
  * Logo: the tricolour mark with a four-point "guiding star" on top, plus the
  * wordmark "Nord·Stern" ("Stern" in red on light surfaces, gold on dark).
- * `tagline` (e.g. "Dein Leitstern") is shown under the name where there's room.
+ * `tagline` (e.g. "Your Guide to Working in Germany") is shown under the name from the sm breakpoint up.
  */
 export function Brand({
   tone = "light",
@@ -38,7 +38,7 @@ export function Brand({
           Nord<span className={dark ? "text-gold" : "text-red"}>Stern</span>
         </span>
         {tagline && (
-          <span className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${dark ? "text-white/55" : "text-ink-faint"}`}>{tagline}</span>
+          <span className={`mt-1 hidden text-[10px] font-semibold uppercase leading-snug tracking-[0.16em] sm:block ${dark ? "text-white/55" : "text-ink-faint"}`}>{tagline}</span>
         )}
       </span>
     </Link>

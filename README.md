@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🇩🇪 NordStern — *Dein Leitstern*
+# 🇩🇪 NordStern — *Your Guide to Working in Germany*
 
 ### The AI interview coach for your career in Germany
 

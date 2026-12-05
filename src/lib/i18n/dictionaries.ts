@@ -538,7 +538,7 @@ export interface Dictionary {
 
 export const dictionaries: Record<UiLanguage, Dictionary> = {
   de: {
-    brand: { tagline: "Dein Leitstern" },
+    brand: { tagline: "Your Guide to Working in Germany" },
     nav: {
       dashboard: "Übersicht",
       profile: "Mein Profil",
@@ -1087,7 +1087,7 @@ export const dictionaries: Record<UiLanguage, Dictionary> = {
     },
   },
   en: {
-    brand: { tagline: "The guiding star" },
+    brand: { tagline: "Your Guide to Working in Germany" },
     nav: {
       dashboard: "Dashboard",
       profile: "My Profile",

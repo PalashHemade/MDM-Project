@@ -23,7 +23,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "NordStern – Dein Leitstern",
+  title: "NordStern – Your Guide to Working in Germany",
   description: "NordStern — the guiding star for your job interview and career start in Germany.",
 };
 
